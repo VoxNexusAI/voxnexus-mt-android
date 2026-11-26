@@ -92,6 +92,38 @@ def find(group, name, version, ext):
     return hits[0] if hits else None
 
 
+def artifact(group, name, version):
+    """The aar or jar that the module contributes at run time, or None (platforms, Kotlin multiplatform roots).
+
+    Kotlin multiplatform modules name their files in Gradle module metadata (androidx.compose.ui:ui-android:1.10.0
+    ships ui.aar), and their root modules only point to the platform module ("available-at").
+    """
+    hit = find(group, name, version, "aar") or find(group, name, version, "jar")
+    if hit:
+        return hit
+    root = False
+    for meta in sorted(module_dir(group, name, version).glob(f"*/{name}-{version}.module")):
+        for variant in json.loads(meta.read_text()).get("variants", []):
+            attrs = variant.get("attributes", {})
+            if (attrs.get("org.gradle.usage") != "java-runtime"
+                    or attrs.get("org.gradle.category", "library") != "library"
+                    or attrs.get("org.jetbrains.kotlin.platform.type", "androidJvm") not in ("androidJvm", "jvm")):
+                continue
+            if "available-at" in variant:
+                root = True
+                continue
+            for f in variant.get("files", []):
+                hits = sorted(module_dir(group, name, version).glob(f"*/{f['name']}"))
+                if hits:
+                    return hits[0]
+    if root:
+        return None
+    # the module metadata is not always kept in the cache (navigationevent-android 1.0.1 ships navigationevent.aar)
+    hits = sorted(p for p in module_dir(group, name, version).glob("*/*")
+                  if p.suffix in (".aar", ".jar") and not re.search(r"-(sources|javadoc|samples-sources|metadata)", p.name))
+    return hits[0] if len(hits) == 1 else None
+
+
 def pom(group, name, version):
     hit = find(group, name, version, "pom")
     if hit:
@@ -176,8 +208,8 @@ def maven_components(deps_file, problems):
     comps = []
     for line in Path(deps_file).read_text().split():
         group, name, version = line.split(":")
-        artifact = find(group, name, version, "aar") or find(group, name, version, "jar")
-        if artifact is None:
+        artifact_file = artifact(group, name, version)
+        if artifact_file is None:
             continue    # platforms (BOMs) and Kotlin multiplatform root modules ship no code
         names = pom_licenses(group, name, version)
         ids = sorted({spdx(n, u) for n, u in names} - {None})
@@ -186,11 +218,11 @@ def maven_components(deps_file, problems):
         for i in ids:
             if i not in MAVEN_ALLOWED:
                 problems.append(f"{line}: license {i} needs a review (bundle its notice, update sbom.py)")
-        purl = f"pkg:maven/{group}/{name}@{version}" + ("?type=aar" if artifact.suffix == ".aar" else "")
+        purl = f"pkg:maven/{group}/{name}@{version}" + ("?type=aar" if artifact_file.suffix == ".aar" else "")
         comps.append({
             "type": "library", "bom-ref": purl, "group": group, "name": name, "version": version, "purl": purl,
             "licenses": [x for i in ids for x in lic(i)],
-            "hashes": [{"alg": "SHA-256", "content": sha256(artifact)}],
+            "hashes": [{"alg": "SHA-256", "content": sha256(artifact_file)}],
         })
     return comps
 
@@ -269,6 +301,7 @@ def main():
     ap.add_argument("--out", type=Path, help="write the SBOM here")
     ap.add_argument("--check", action="store_true", help="fail on license or content problems")
     ap.add_argument("--allow-model", action="store_true", help="the APK may bundle a model (never for a release)")
+    ap.add_argument("--bom-version", type=int, default=1, help="CycloneDX BOM version: 1, plus one for every correction")
     args = ap.parse_args()
     if not args.deps.is_file():
         fail(f"{args.deps} not found: run ./gradlew :app:releaseDependencies first")
@@ -303,7 +336,7 @@ def main():
     bom = {
         "bomFormat": "CycloneDX", "specVersion": "1.6",
         "serialNumber": f"urn:uuid:{uuid.uuid5(uuid.NAMESPACE_URL, f'https://github.com/{REPO}@{commit}/{version}')}",
-        "version": 1,
+        "version": args.bom_version,
         "metadata": {
             "timestamp": when,
             "tools": {"components": [{"type": "application", "name": "tools/release/sbom.py"}]},
