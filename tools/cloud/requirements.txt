@@ -1,0 +1,6 @@
+# tools/cloud/run_device.py with a cloud phone (a phone on USB needs none of these)
+absl-py==2.5.1
+google-auth==2.63.1
+google-cloud-devicestreaming==0.5.2
+grpcio==1.85.4
+requests==2.34.2

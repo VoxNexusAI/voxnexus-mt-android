@@ -1,0 +1,222 @@
+package ai.voxnexus.mt.demo.ui.screens
+
+import ai.voxnexus.mt.demo.R
+import ai.voxnexus.mt.demo.engine.EngineInfo
+import ai.voxnexus.mt.demo.engine.ModelState
+import ai.voxnexus.mt.demo.engine.NativeResult
+import ai.voxnexus.mt.demo.engine.PartialListener
+import ai.voxnexus.mt.demo.engine.Translation
+import ai.voxnexus.mt.demo.engine.TranslationBackend
+import ai.voxnexus.mt.demo.engine.Translator
+import ai.voxnexus.mt.demo.model.ModelException
+import ai.voxnexus.mt.demo.model.PreparedModel
+import ai.voxnexus.mt.demo.ui.LanguagePair
+import ai.voxnexus.mt.demo.ui.UiState
+import ai.voxnexus.mt.demo.ui.UiText
+import ai.voxnexus.mt.demo.ui.theme.VoxTheme
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+private object NoBackend : TranslationBackend {
+    override val languages = listOf("en", "zh-Hans", "ja")
+    override fun translate(text: String, source: String, target: String, listener: PartialListener?): NativeResult =
+        throw UnsupportedOperationException()
+    override fun cancel() {}
+    override fun close() {}
+}
+
+private val INFO = EngineInfo(
+    modelName = "voxnexus-mt-Q4_0.gguf",
+    modelBytes = 362_850_880,
+    modelSource = PreparedModel.Source.BUNDLED,
+    engineVersion = "0.1.0",
+    cpuVariant = "android_armv8.6_1",
+    languages = NoBackend.languages,
+    copyMs = 0,
+    initMs = 400,
+)
+
+private val READY = ModelState.Ready(Translator(NoBackend), INFO)
+
+/** Screens rendered on the JVM (Robolectric) with fake state: what is shown and which callbacks fire. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp")
+class HomeScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val calls = mutableListOf<String>()
+
+    private fun home(ui: UiState, model: ModelState = READY) = compose.setContent {
+        VoxTheme(dark = false) {
+            HomeScreen(
+                ui = ui,
+                model = model,
+                dark = false,
+                onInput = { calls += "input:$it" },
+                onClear = { calls += "clear" },
+                onPaste = { calls += "paste" },
+                onCopy = { calls += "copy" },
+                onSwap = { calls += "swap" },
+                onPickSource = { calls += "pickSource" },
+                onPickTarget = { calls += "pickTarget" },
+                onTranslate = { calls += "translate" },
+                onToggleTheme = { calls += "theme" },
+                onAbout = { calls += "about" },
+                onImport = { calls += "import" },
+                onRetry = { calls += "retry" },
+            )
+        }
+    }
+
+    private val pair = LanguagePair("en", "zh-Hans")
+
+    @Test
+    fun readyWithInputTranslates() {
+        home(UiState(pair, input = "Good morning"))
+        compose.onNodeWithTag("vnmt.from").assertTextContains("English")
+        compose.onNodeWithTag("vnmt.translate").assertIsEnabled().performClick()
+        compose.onNodeWithTag("vnmt.swap").performClick()
+        assertEquals(listOf("translate", "swap"), calls)
+    }
+
+    @Test
+    fun typingReportsTheText() {
+        home(UiState(pair))
+        compose.onNodeWithTag("vnmt.translate").assertIsNotEnabled()
+        compose.onNodeWithTag("vnmt.input").performTextInput("Hello")
+        assertEquals(listOf("input:Hello"), calls)
+    }
+
+    @Test
+    fun runningOffersStopAndLocksThePair() {
+        home(UiState(pair, input = "Good morning", output = "\u65e9", outputLanguage = "zh-Hans", running = true))
+        compose.onNodeWithTag("vnmt.translate").assertIsEnabled().assertTextContains("Stop")
+        compose.onNodeWithTag("vnmt.swap").assertIsNotEnabled()
+        compose.onNodeWithTag("vnmt.clear").assertIsNotEnabled()
+        compose.onNodeWithTag("vnmt.output").assertTextContains("\u65e9")
+    }
+
+    @Test
+    fun showsResultAndStats() {
+        val result = Translation("\u65e9\u4e0a\u597d\u3002", false, false, 4, 5, 39.0, 46.0, 37.0, 160.0)
+        home(UiState(pair, input = "Good morning.", output = result.text, outputLanguage = "zh-Hans", result = result))
+        compose.onNodeWithTag("vnmt.output").assertTextContains(result.text)
+        compose.onNodeWithTag("vnmt.stats").assertTextContains("encode 39", substring = true)
+        compose.onNodeWithTag("vnmt.copy").performClick()
+        assertEquals(listOf("copy"), calls)
+    }
+
+    @Test
+    fun errorKeepsThePartialTranslation() {
+        home(
+            UiState(
+                pair, input = "a\nb", output = "A", outputLanguage = "zh-Hans",
+                error = UiText(R.string.error_inference, listOf("boom")),
+            ),
+        )
+        compose.onNodeWithTag("vnmt.output").assertTextContains("A")
+        compose.onNodeWithTag("vnmt.error").assertTextContains("Translation failed (boom).")
+    }
+
+    @Test
+    fun withoutModelOffersImport() {
+        home(UiState(pair, input = "Hello"), ModelState.NoModel)
+        compose.onNodeWithTag("vnmt.translate").assertIsNotEnabled()
+        compose.onNodeWithTag("vnmt.swap").assertIsNotEnabled()
+        compose.onNodeWithTag("vnmt.import").assertIsDisplayed().performClick()
+        assertEquals(listOf("import"), calls)
+    }
+
+    @Test
+    fun failedModelOffersRetryAndImport() {
+        home(UiState(pair), ModelState.Failed(ModelException(ModelException.Kind.DAMAGED)))
+        compose.onNodeWithTag("vnmt.error").assertTextContains("The model file is incomplete or damaged.")
+        compose.onNodeWithTag("vnmt.retry").performClick()
+        compose.onNodeWithTag("vnmt.import").performClick()
+        assertEquals(listOf("retry", "import"), calls)
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w411dp-h891dp")
+    fun simplifiedChineseUi() {
+        home(UiState(pair, input = "Hello"))
+        compose.onNodeWithTag("vnmt.translate").assertTextContains("\u7ffb\u8bd1")
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rTW-w411dp-h891dp")
+    fun traditionalChineseUi() {
+        home(UiState(pair, input = "Hello"))
+        compose.onNodeWithTag("vnmt.translate").assertTextContains("\u7ffb\u8b6f")
+        // the language card shows endonyms; the card labels name the language in the UI language
+        compose.onNodeWithTag("vnmt.to").assertTextContains("\u7b80\u4f53\u4e2d\u6587")
+        compose.onNodeWithText("\u8b6f\u6587 \u00b7 \u7c21\u9ad4\u4e2d\u6587").assertExists()
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp")
+class LanguagePickerScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun searchFiltersAndPicks() {
+        val picked = mutableListOf<String>()
+        compose.setContent {
+            VoxTheme(dark = false) {
+                LanguagePickerScreen(
+                    side = LanguagePair.Side.TARGET,
+                    languages = listOf("en", "zh-Hans", "ja"),
+                    selected = "zh-Hans",
+                    other = "en",
+                    onPick = { picked += it },
+                    onBack = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("vnmt.search").performTextInput("japan")
+        compose.onNodeWithTag("vnmt.lang.en").assertDoesNotExist()
+        compose.onNodeWithTag("vnmt.lang.ja").performClick()
+        assertEquals(listOf("ja"), picked)
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h891dp")
+class LicensesScreenTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun everyLicenseTextIsBundled() {
+        val assets = RuntimeEnvironment.getApplication().assets
+        for (c in OSS_COMPONENTS) {
+            val text = assets.open("licenses/${c.file}").use { it.readBytes().decodeToString() }
+            assertTrue("${c.file} is empty", text.isNotBlank())
+        }
+    }
+
+    @Test
+    fun opensALicense() {
+        compose.setContent { VoxTheme(dark = false) { LicensesScreen(onBack = {}) } }
+        compose.onNodeWithText(OSS_COMPONENTS[1].name).performClick()
+        compose.onNodeWithText("Permission is hereby granted", substring = true).assertExists()
+    }
+}

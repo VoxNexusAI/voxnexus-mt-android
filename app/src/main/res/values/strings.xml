@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ASCII only: write other characters as \uXXXX escapes. After editing, run tools/brand/make_brand.py
+     so that the title font covers every character (CI checks it). -->
+<resources>
+    <string name="app_name" translatable="false">VoxNexus MT</string>
+    <string name="wordmark" translatable="false">VoxNexus MT</string>
+
+    <string name="home_title">Translate offline.</string>
+    <string name="home_subtitle">On your phone. Nothing leaves it.</string>
+    <string name="from">From</string>
+    <string name="to">To</string>
+    <string name="swap">Swap languages</string>
+    <string name="source_label">Text \u00b7 %1$s</string>
+    <string name="translation_label">Translation \u00b7 %1$s</string>
+    <string name="translation">Translation</string>
+    <string name="input_label">Text to translate</string>
+    <string name="input_hint">Type or paste text</string>
+    <plurals name="char_count">
+        <item quantity="one">%1$d character</item>
+        <item quantity="other">%1$d characters</item>
+    </plurals>
+    <string name="paste">Paste</string>
+    <string name="clear">Clear</string>
+    <string name="copy">Copy translation</string>
+    <string name="copied">Translation copied</string>
+    <string name="translate">Translate</string>
+    <string name="stop">Stop</string>
+    <string name="theme_light">Light theme</string>
+    <string name="theme_dark">Dark theme</string>
+
+    <string name="status_preparing">Preparing model %1$d%%</string>
+    <string name="status_importing">Importing model %1$d%%</string>
+    <string name="status_loading">Loading model\u2026</string>
+    <string name="status_no_model">No model</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_translating">Translating\u2026</string>
+    <string name="status_error">Error</string>
+    <string name="empty_title">Type. Translate.</string>
+    <string name="empty_subtitle">Your words, understood, without a connection.</string>
+    <string name="no_model_title">No model yet</string>
+    <string name="no_model_hint">This build comes without a model. Import a voxnexus-mt GGUF file to start translating.</string>
+    <string name="import_model">Import model</string>
+    <string name="retry">Try again</string>
+
+    <string name="error_no_model">No model is available.</string>
+    <string name="error_space">Not enough storage: %1$d MB of free space is needed.</string>
+    <string name="error_not_gguf">That file is not a GGUF model.</string>
+    <string name="error_damaged">The model file is incomplete or damaged.</string>
+    <string name="error_io">The model file could not be read.</string>
+    <string name="error_unsupported">The engine does not support this model (%1$s).</string>
+    <string name="error_load">The model could not be loaded (%1$s).</string>
+    <string name="error_import">Import failed.</string>
+    <string name="error_language">The model does not support this language pair.</string>
+    <string name="error_too_long">This text is too long to translate in one piece.</string>
+    <string name="error_invalid_text">This text cannot be translated.</string>
+    <string name="error_inference">Translation failed (%1$s).</string>
+
+    <string name="stats_stopped">Stopped</string>
+    <string name="stats_truncated">Output limit reached</string>
+    <string name="stats_encode">encode %1$d\u00a0ms</string>
+    <string name="stats_first_token">first token %1$d\u00a0ms</string>
+    <string name="stats_speed">%1$s\u00a0tok/s</string>
+    <string name="stats_total">%1$s\u00a0s</string>
+    <string name="stats_separator">" \u00b7 "</string>
+
+    <string name="pick_source">Translate from</string>
+    <string name="pick_target">Translate to</string>
+    <string name="back">Back</string>
+    <string name="search_languages">Search languages</string>
+    <plurals name="language_count">
+        <item quantity="one">%1$d language</item>
+        <item quantity="other">%1$d languages</item>
+    </plurals>
+    <string name="other_side">%1$s \u00b7 picking it swaps the pair</string>
+
+    <string name="about">About</string>
+    <string name="about_title">Small model, everywhere.</string>
+    <string name="about_subtitle">A demo of the voxnexus-mt translation engine.</string>
+    <string name="about_engine">Engine</string>
+    <string name="about_app_version">App version</string>
+    <string name="about_engine_version">Engine</string>
+    <string name="about_model">Model</string>
+    <string name="about_model_size">Model size</string>
+    <string name="about_model_source">Model source</string>
+    <string name="about_source_bundled">Bundled in the app</string>
+    <string name="about_source_imported">Imported</string>
+    <string name="about_source_pushed">Pushed model.gguf (debug)</string>
+    <string name="about_cpu">CPU backend</string>
+    <string name="about_languages">Languages</string>
+    <string name="about_load_time">Load time</string>
+    <string name="about_import">Import another model</string>
+    <string name="about_model_terms">Model terms</string>
+    <string name="unit_mb">%1$d MB</string>
+    <string name="unit_ms">%1$d ms</string>
+    <string name="gemma_notice" translatable="false">Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms</string>
+    <string name="gemma_policy">The voxnexus-mt model is derived from Gemma. Its use must follow the Gemma Prohibited Use Policy: ai.google.dev/gemma/prohibited_use_policy</string>
+    <string name="license_code">The app and the voxnexus-mt.cpp engine are released under the MIT License; third-party licenses are listed under Open-source licenses.</string>
+    <string name="licenses">Open-source licenses</string>
+    <string name="licenses_intro">Software included in this app and the licenses it is used under. Tap an entry to read the license.</string>
+    <string name="about_motto">Translation that stays with you.</string>
+</resources>

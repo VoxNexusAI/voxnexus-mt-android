@@ -1,0 +1,4 @@
+# tools/brand/make_brand.py (matplotlib only for --preview)
+fonttools==4.69.1
+skia-pathops==0.9.2
+matplotlib==3.11.2

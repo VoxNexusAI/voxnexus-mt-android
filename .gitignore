@@ -1,0 +1,25 @@
+# Gradle / Android Studio
+.gradle/
+.kotlin/
+build/
+local.properties
+*.iml
+.idea/
+.cxx/
+captures/
+.externalNativeBuild/
+.DS_Store
+
+# Models are never committed: point voxnexusMt.model at a local GGUF
+*.gguf
+
+# Signing and cloud credentials
+keystore.properties
+*.jks
+*.keystore
+key.json
+*service-account*.json
+
+# Python
+.venv*/
+__pycache__/

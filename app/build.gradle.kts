@@ -1,0 +1,261 @@
+import groovy.json.JsonOutput
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.security.MessageDigest
+import java.util.Properties
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.compose)
+}
+
+// Build-time settings come from -P<name>=... or from local.properties (never committed).
+// Relative paths are resolved against the repository root.
+//   voxnexusMt.model  GGUF to bundle into the APK (optional: without it the app asks the user to
+//                     import a model on first launch)
+//   voxnexusMt.dir    voxnexus-mt.cpp source tree (default: the third_party submodule)
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.isFile) f.inputStream().use { load(it) }
+}
+// A -P value wins even when empty, so `-PvoxnexusMt.model=` builds without a model despite local.properties.
+fun setting(name: String): String? {
+    (findProperty(name) as String?)?.let { return it.takeIf { v -> v.isNotBlank() } }
+    return localProps.getProperty(name)?.takeIf { it.isNotBlank() }
+}
+
+val engineDir: File = rootProject.file(setting("voxnexusMt.dir") ?: "third_party/voxnexus-mt.cpp")
+val bundledModel: File? = setting("voxnexusMt.model")?.let { rootProject.file(it) }
+
+// Release signing: keystore.properties at the repository root (never committed) or the environment
+// (VNMT_KEYSTORE_FILE, VNMT_KEYSTORE_PASSWORD, VNMT_KEY_ALIAS, VNMT_KEY_PASSWORD). Without either the
+// release APK is left unsigned.
+val keystoreProps = Properties().apply {
+    val f = rootProject.file("keystore.properties")
+    if (f.isFile) f.inputStream().use { load(it) }
+}
+fun signing(prop: String, env: String): String? =
+    keystoreProps.getProperty(prop)?.takeIf { it.isNotBlank() } ?: System.getenv(env)?.takeIf { it.isNotBlank() }
+val releaseKeystore = signing("storeFile", "VNMT_KEYSTORE_FILE")
+
+// Version from the latest vX.Y.Z tag: versionName is `git describe` without the "v" (for example 0.2.0, or
+// 0.2.0-3-gabc1234 three commits later, with -dirty for local changes), versionCode is X * 10000 + Y * 100 + Z.
+// Without git or a tag the build is 0.1.0-dev.
+fun git(vararg args: String): String? = runCatching {
+    providers.exec {
+        commandLine("git", *args)
+        workingDir = rootDir
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim().ifEmpty { null }
+}.getOrNull()
+val gitDescribe = git("describe", "--tags", "--match", "v[0-9]*.[0-9]*.[0-9]*", "--dirty")
+val releaseVersion = gitDescribe?.removePrefix("v")?.substringBefore('-') ?: "0.1.0"
+val appVersionCode = releaseVersion.split('.').map { it.toInt() }.let { (x, y, z) -> x * 10000 + y * 100 + z }
+val appVersionName = gitDescribe?.removePrefix("v") ?: "$releaseVersion-dev"
+
+// The CPU backend is built in several variants and the best one for the phone is picked at run time.
+val ggmlCpuVariants = listOf(
+    "android_armv8.0_1", "android_armv8.2_1", "android_armv8.2_2", "android_armv8.6_1",
+    "android_armv9.0_1", "android_armv9.2_1", "android_armv9.2_2",
+)
+
+android {
+    namespace = "ai.voxnexus.mt.demo"
+    compileSdk = 36
+    ndkVersion = "29.0.14206865"
+
+    defaultConfig {
+        applicationId = "ai.voxnexus.mt.demo"
+        minSdk = 28
+        targetSdk = 36
+        versionCode = appVersionCode
+        versionName = appVersionName
+
+        ndk { abiFilters += "arm64-v8a" }
+
+        externalNativeBuild {
+            cmake {
+                // ggml at -O0 is unusably slow, so native code is optimized in every variant.
+                arguments += listOf(
+                    "-DCMAKE_BUILD_TYPE=Release",
+                    "-DANDROID_STL=c++_shared",
+                    "-DVOXNEXUS_MT_DIR=${engineDir.absolutePath}",
+                )
+                targets += listOf("voxnexus_mt_jni") + ggmlCpuVariants.map { "ggml-cpu-$it" }
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.31.6"
+        }
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseKeystore)
+                storePassword = signing("storePassword", "VNMT_KEYSTORE_PASSWORD")
+                keyAlias = signing("keyAlias", "VNMT_KEY_ALIAS")
+                keyPassword = signing("keyPassword", "VNMT_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Line tables in the native libraries kept under build/intermediates/merged_native_libs, for
+            // symbolizing crashes with ndk-stack; the APK gets stripped copies, and the code is the same.
+            externalNativeBuild {
+                cmake {
+                    cFlags += "-gline-tables-only"
+                    cppFlags += "-gline-tables-only"
+                }
+            }
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    // The ggml CPU variants are dlopen()ed from nativeLibraryDir, so the libraries must be extracted.
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
+
+    // A bundled model is copied out of the APK once; deflate would only slow that down.
+    androidResources { noCompress += "gguf" }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        // Robolectric renders the Compose screens on the JVM with the app's resources and assets.
+        unitTests.isIncludeAndroidResources = true
+    }
+}
+
+kotlin {
+    compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+}
+
+abstract class PrepareModelAsset : DefaultTask() {
+    @get:Optional
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val model: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun run() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        out.mkdirs()
+        val src = model.orNull?.asFile
+        if (src == null) {
+            logger.warn("voxnexusMt.model is not set: the APK has no bundled model, users import one on first launch")
+            return
+        }
+        val dir = File(out, "models").apply { mkdirs() }
+        val dst = File(dir, "voxnexus-mt.gguf")
+        val md = MessageDigest.getInstance("SHA-256")
+        src.inputStream().use { input ->
+            dst.outputStream().use { output ->
+                val buf = ByteArray(1 shl 20)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    md.update(buf, 0, n)
+                    output.write(buf, 0, n)
+                }
+            }
+        }
+        val sha = md.digest().joinToString("") { "%02x".format(it) }
+        val manifest = mapOf("file" to dst.name, "name" to src.name, "size" to src.length(), "sha256" to sha)
+        File(dir, "model.json").writeText(JsonOutput.toJson(manifest) + "\n")
+        // Gemma Terms of Use, section 3.1: distributions of the model carry this notice.
+        File(dir, "NOTICE").writeText(
+            "Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms\n"
+        )
+    }
+}
+
+/** Bundles the license texts shown on the Open-source licenses page (assets/licenses/). */
+abstract class PrepareLicenses : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val appLicense: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val engineLicense: RegularFileProperty
+
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val texts: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun run() {
+        val dir = File(outputDir.get().asFile, "licenses")
+        dir.deleteRecursively()
+        dir.mkdirs()
+        appLicense.get().asFile.copyTo(File(dir, "voxnexus-mt-android.txt"))
+        engineLicense.get().asFile.copyTo(File(dir, "voxnexus-mt-cpp.txt"))
+        texts.files.forEach { it.copyTo(File(dir, it.name)) }
+    }
+}
+
+val prepareLicenses = tasks.register<PrepareLicenses>("prepareLicenses") {
+    appLicense.set(rootProject.file("LICENSE"))
+    engineLicense.set(File(engineDir, "LICENSE"))
+    texts.from(rootProject.fileTree("licenses") { include("*.txt") })
+    outputDir.set(layout.buildDirectory.dir("generated/vnmt-licenses"))
+}
+
+val prepareModelAsset = tasks.register<PrepareModelAsset>("prepareModelAsset") {
+    bundledModel?.let { model.set(it) }
+    outputDir.set(layout.buildDirectory.dir("generated/vnmt-model"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(prepareModelAsset, PrepareModelAsset::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(prepareLicenses, PrepareLicenses::outputDir)
+    }
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.ui)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons.core)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
+}

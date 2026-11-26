@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">离线翻译。</string>
+    <string name="home_subtitle">就在手机上，数据不出设备。</string>
+    <string name="from">源语言</string>
+    <string name="to">目标语言</string>
+    <string name="swap">交换语言</string>
+    <string name="source_label">原文 · %1$s</string>
+    <string name="translation_label">译文 · %1$s</string>
+    <string name="translation">译文</string>
+    <string name="input_label">要翻译的文字</string>
+    <string name="input_hint">输入或粘贴文字</string>
+    <plurals name="char_count">
+        <item quantity="other">%1$d 个字符</item>
+    </plurals>
+    <string name="paste">粘贴</string>
+    <string name="clear">清空</string>
+    <string name="copy">复制译文</string>
+    <string name="copied">译文已复制</string>
+    <string name="translate">翻译</string>
+    <string name="stop">停止</string>
+    <string name="theme_light">浅色模式</string>
+    <string name="theme_dark">深色模式</string>
+
+    <string name="status_preparing">正在准备模型 %1$d%%</string>
+    <string name="status_importing">正在导入模型 %1$d%%</string>
+    <string name="status_loading">正在加载模型…</string>
+    <string name="status_no_model">没有模型</string>
+    <string name="status_ready">就绪</string>
+    <string name="status_translating">翻译中…</string>
+    <string name="status_error">出错</string>
+    <string name="empty_title">输入，即译。</string>
+    <string name="empty_subtitle">无需联网，也能听懂彼此。</string>
+    <string name="no_model_title">还没有模型</string>
+    <string name="no_model_hint">这个版本没有内置模型。导入一个 voxnexus-mt 的 GGUF 文件即可开始翻译。</string>
+    <string name="import_model">导入模型</string>
+    <string name="retry">重试</string>
+
+    <string name="error_no_model">没有可用的模型。</string>
+    <string name="error_space">存储空间不足：需要 %1$d MB 可用空间。</string>
+    <string name="error_not_gguf">这个文件不是 GGUF 模型。</string>
+    <string name="error_damaged">模型文件不完整或已损坏。</string>
+    <string name="error_io">无法读取模型文件。</string>
+    <string name="error_unsupported">引擎不支持这个模型（%1$s）。</string>
+    <string name="error_load">模型加载失败（%1$s）。</string>
+    <string name="error_import">导入失败。</string>
+    <string name="error_language">模型不支持这个语言组合。</string>
+    <string name="error_too_long">这段文字太长，无法一次翻译。</string>
+    <string name="error_invalid_text">这段文字无法翻译。</string>
+    <string name="error_inference">翻译失败（%1$s）。</string>
+
+    <string name="stats_stopped">已停止</string>
+    <string name="stats_truncated">已达输出上限</string>
+    <string name="stats_encode">编码 %1$d ms</string>
+    <string name="stats_first_token">首字 %1$d ms</string>
+    <string name="stats_speed">%1$s tok/s</string>
+    <string name="stats_total">%1$s s</string>
+    <string name="stats_separator">" · "</string>
+
+    <string name="pick_source">从这种语言翻译</string>
+    <string name="pick_target">翻译成</string>
+    <string name="back">返回</string>
+    <string name="search_languages">搜索语言</string>
+    <plurals name="language_count">
+        <item quantity="other">%1$d 种语言</item>
+    </plurals>
+    <string name="other_side">%1$s · 选它会交换两侧</string>
+
+    <string name="about">关于</string>
+    <string name="about_title">小模型，随处可用。</string>
+    <string name="about_subtitle">voxnexus-mt 翻译引擎演示。</string>
+    <string name="about_engine">引擎</string>
+    <string name="about_app_version">应用版本</string>
+    <string name="about_engine_version">引擎</string>
+    <string name="about_model">模型</string>
+    <string name="about_model_size">模型大小</string>
+    <string name="about_model_source">模型来源</string>
+    <string name="about_source_bundled">随应用打包</string>
+    <string name="about_source_imported">已导入</string>
+    <string name="about_source_pushed">推送的 model.gguf（调试版）</string>
+    <string name="about_cpu">CPU 后端</string>
+    <string name="about_languages">语言数</string>
+    <string name="about_load_time">加载耗时</string>
+    <string name="about_import">导入其他模型</string>
+    <string name="about_model_terms">模型条款</string>
+    <string name="unit_mb">%1$d MB</string>
+    <string name="unit_ms">%1$d ms</string>
+    <string name="gemma_policy">voxnexus-mt 模型源自 Gemma，使用须遵守 Gemma 禁止用途政策：ai.google.dev/gemma/prohibited_use_policy</string>
+    <string name="license_code">本应用与 voxnexus-mt.cpp 引擎以 MIT 许可证发布；第三方组件的许可见“开源许可”。</string>
+    <string name="licenses">开源许可</string>
+    <string name="licenses_intro">本应用包含的软件及其许可。点按条目可查看许可全文。</string>
+    <string name="about_motto">随身的翻译。</string>
+</resources>

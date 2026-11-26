@@ -1,0 +1,98 @@
+name: CI
+
+# Manual runs and pull requests only while voxnexus-mt.cpp is private (it is to be published in January 2027): until
+# then the submodule checkout needs the SUBMODULE_TOKEN secret, a fine-grained token with read access to
+# VoxNexusAI/voxnexus-mt.cpp. Once the engine is public the default token is enough, and a push trigger for main can
+# be added.
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NDK_VERSION: "29.0.14206865"
+
+jobs:
+  checks:
+    name: Repository checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Tools
+        run: pip install flake8 -r tools/brand/requirements.txt
+      - name: flake8
+        run: flake8 tools/
+      - name: Title font covers every UI string
+        run: python tools/brand/make_brand.py --res app/src/main/res --check
+      - name: ASCII only in code and docs
+        run: |
+          # translated strings, test sentences and binary files are exempt
+          files=$(git ls-files | grep -v -E '^app/src/main/res/values-[^/]+/strings.xml$|^tools/cloud/cases.tsv$|^gradlew$|\.(png|otf|jar)$')
+          if grep -n -P '[^\x00-\x7F]' $files; then
+            echo "::error::non-ASCII characters above; use \\uXXXX escapes or ASCII punctuation"
+            exit 1
+          fi
+
+  build:
+    name: Build, lint, unit tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
+      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" \
+              "cmake;3.31.6" "ndk;${NDK_VERSION}"
+      - name: Build (no model), lint and unit tests
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease :app:lintDebug :app:testDebugUnitTest
+      - name: No network permission
+        run: |
+          aapt2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          "$aapt2" dump permissions app/build/outputs/apk/release/app-release-unsigned.apk
+          if "$aapt2" dump permissions app/build/outputs/apk/release/app-release-unsigned.apk | grep -q 'android.permission.INTERNET'; then
+            echo "::error::the app must not request the INTERNET permission"
+            exit 1
+          fi
+      - name: 16 KB page alignment of every native library
+        run: |
+          readelf="$ANDROID_HOME/ndk/${NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          mkdir -p apk && unzip -q -o app/build/outputs/apk/release/app-release-unsigned.apk 'lib/*' -d apk
+          status=0
+          for so in apk/lib/arm64-v8a/*.so; do
+            align=$("$readelf" -lW "$so" | awk '/LOAD/ {print $NF}' | sort -u)
+            echo "$(basename "$so"): $align"
+            if [ "$align" != "0x4000" ]; then status=1; fi
+          done
+          exit $status
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: apk-and-reports
+          retention-days: 7
+          path: |
+            app/build/outputs/apk/
+            app/build/reports/
+      # unstripped release libraries with line tables, for ndk-stack
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-symbols
+          retention-days: 30
+          path: app/build/intermediates/merged_native_libs/release/

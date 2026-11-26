@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problem of the translation engine
+    url: https://github.com/VoxNexusAI/voxnexus-mt.cpp/issues
+    about: Wrong translations with the CLI, library crashes, GGUF conversion or speed of the engine.
