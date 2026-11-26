@@ -39,8 +39,18 @@ data class OssComponent(val name: String, val license: String, val file: String)
 val OSS_COMPONENTS = listOf(
     OssComponent("VoxNexus MT for Android", "MIT License", "voxnexus-mt-android.txt"),
     OssComponent("voxnexus-mt.cpp, llama.cpp and ggml", "MIT License", "voxnexus-mt-cpp.txt"),
-    OssComponent("Android Jetpack: AndroidX Core, Activity, Lifecycle, Compose", "Apache License 2.0", "Apache-2.0.txt"),
-    OssComponent("Kotlin standard library and kotlinx.coroutines", "Apache License 2.0", "Apache-2.0.txt"),
+    OssComponent(
+        "Code in ggml and llama.cpp from YaRN, ggllm.cpp, FP16, Arm Optimized Routines and OpenVINO",
+        "MIT License, Apache License 2.0",
+        "ggml-third-party.txt",
+    ),
+    OssComponent("Android Jetpack (AndroidX), Jetpack Compose and Material 3", "Apache License 2.0", "Apache-2.0.txt"),
+    OssComponent(
+        "Kotlin standard library, kotlinx.coroutines and kotlinx.serialization",
+        "Apache License 2.0",
+        "Apache-2.0.txt",
+    ),
+    OssComponent("Guava ListenableFuture, JetBrains Java Annotations and JSpecify", "Apache License 2.0", "Apache-2.0.txt"),
     OssComponent("Material Icons", "Apache License 2.0", "Apache-2.0.txt"),
     OssComponent("LLVM libc++ (libc++_shared.so)", "Apache License 2.0 with LLVM Exceptions", "LLVM-Apache-2.0-with-LLVM-exceptions.txt"),
     OssComponent("Noto Serif CJK (subset, titles)", "SIL Open Font License 1.1", "NotoSerifCJK-OFL.txt"),

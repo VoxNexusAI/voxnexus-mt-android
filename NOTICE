@@ -8,11 +8,20 @@ Third-party components in the app
 
 voxnexus-mt.cpp (third_party/voxnexus-mt.cpp), a downstream of llama.cpp and ggml
   MIT License. Copyright (c) 2023-2026 The ggml authors, Copyright (c) 2026 VoxNexus.
+  It contains code from other projects (licenses/ggml-third-party.txt):
+  - YaRN rotary embedding scaling, MIT License, Copyright (c) 2023 Jeffrey Quesnelle and Bowen Peng;
+  - the BPE tokenizer adapted from ggllm.cpp, MIT License, Copyright (c) 2023 https://github.com/cmp-nct;
+  - FP16 conversion after Maratyszcza/FP16, MIT License, Copyright (c) 2017 Facebook Inc.,
+    Copyright (c) 2017 Georgia Institute of Technology, Copyright 2019 Google LLC;
+  - exponential routines adapted from Arm Optimized Routines, MIT License (one of its two licenses),
+    Copyright (c) 1999-2022, Arm Limited;
+  - the SVE exponential from OpenVINO, Apache License 2.0, Copyright (C) 2018-2026 Intel Corporation.
 
-Android Jetpack (AndroidX Core, Activity, Lifecycle, Jetpack Compose), Material Icons,
-the Kotlin standard library and kotlinx.coroutines
-  Apache License 2.0 (licenses/Apache-2.0.txt). Copyright The Android Open Source Project and
-  JetBrains s.r.o. and Kotlin Programming Language contributors.
+Android Jetpack (AndroidX, Jetpack Compose, Material 3), Material Icons, the Kotlin standard library,
+kotlinx.coroutines, kotlinx.serialization, Guava ListenableFuture, JetBrains Java Annotations and JSpecify
+  Apache License 2.0 (licenses/Apache-2.0.txt). Copyright The Android Open Source Project, Google LLC,
+  JetBrains s.r.o. and Kotlin Programming Language contributors, The Guava Authors, and the JSpecify authors.
+  The full list with versions is the SBOM attached to each release (tools/release/sbom.py).
   app/src/main/res/drawable/ic_content_copy.xml, ic_content_paste.xml, ic_dark_mode.xml,
   ic_light_mode.xml and ic_swap_horiz.xml are Material Icons (github.com/google/material-design-icons).
 

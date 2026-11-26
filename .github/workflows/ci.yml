@@ -62,7 +62,13 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" \
               "cmake;3.31.6" "ndk;${NDK_VERSION}"
       - name: Build (no model), lint and unit tests
-        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease :app:lintDebug :app:testDebugUnitTest
+        run: |
+          ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease :app:lintDebug :app:testDebugUnitTest \
+              :app:releaseDependencies
+      - name: Licenses of every component in the release APK, SBOM
+        run: |
+          python3 tools/release/sbom.py --apk app/build/outputs/apk/release/app-release-unsigned.apk --check \
+              --out app/build/outputs/sbom/voxnexus-mt-android.cdx.json
       - name: No network permission
         run: |
           aapt2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
@@ -89,6 +95,7 @@ jobs:
           retention-days: 7
           path: |
             app/build/outputs/apk/
+            app/build/outputs/sbom/*.json
             app/build/reports/
       # unstripped release libraries with line tables, for ndk-stack
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

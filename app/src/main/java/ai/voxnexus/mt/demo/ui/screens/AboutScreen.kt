@@ -96,6 +96,12 @@ fun AboutScreen(model: ModelState, onImport: () -> Unit, onLicenses: () -> Unit,
             }
 
             Spacer(Modifier.height(VoxDimens.gap))
+            Section(stringResource(R.string.about_privacy))
+            VoxCard(Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.privacy_summary), Modifier.testTag("vnmt.privacy"), style = VoxType.body, color = c.ink)
+            }
+
+            Spacer(Modifier.height(VoxDimens.gap))
             Section(stringResource(R.string.about_model_terms))
             VoxCard(Modifier.fillMaxWidth()) {
                 // the Gemma notice is kept verbatim in English in every locale

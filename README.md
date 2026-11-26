@@ -23,6 +23,8 @@ decode speed).
 
 Version 0.1.0 is a demo. The voxnexus-mt model weights are not published yet: until they are, you need a
 voxnexus-mt checkpoint to convert yourself (see [Model](#model)). Builds without a model start on an import screen.
+Signed APKs without a model, with an SBOM and checksums, are on the
+[Releases](https://github.com/VoxNexusAI/voxnexus-mt-android/releases) page.
 
 ## Build
 
@@ -88,6 +90,11 @@ The model weights are derived from Gemma and are provided under and subject to t
 [Gemma Terms of Use](https://ai.google.dev/gemma/terms); their use must follow the
 [Gemma Prohibited Use Policy](https://ai.google.dev/gemma/prohibited_use_policy).
 
+## Privacy
+
+The app has no network permission, collects no data and does not write your texts or translations to storage. The
+details are in [PRIVACY.md](PRIVACY.md); the app shows a summary under About > Privacy.
+
 ## Limitations
 
 - The model translates one line at a time and reads at most 512 tokens per call. Longer lines are split into
@@ -125,4 +132,6 @@ Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Report securi
 ## License
 
 The app is released under the MIT License ([LICENSE](LICENSE)). Third-party components and their licenses are listed
-in [NOTICE](NOTICE) and in the app under About > Open-source licenses. No model file is part of this repository.
+in [NOTICE](NOTICE) and in the app under About > Open-source licenses; each release has an SBOM (CycloneDX) with every
+component, its version and its license, and CI checks them with `tools/release/sbom.py`. No model file is part of
+this repository.

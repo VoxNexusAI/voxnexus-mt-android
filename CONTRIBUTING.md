@@ -86,5 +86,20 @@ The app only runs on arm64 phones (`arm64-v8a`); the usual x86_64 emulator image
 
 ## Releases
 
-Maintainers tag releases as `vX.Y.Z` on main; the app version is derived from the tag (see the README), so there
-is no version number to edit. Give the top section of CHANGELOG.md its version and date first.
+Maintainers release from main:
+
+1. Give the top section of CHANGELOG.md its version and date (`## X.Y.Z - YYYY-MM-DD`) and commit it.
+2. Tag the commit `vX.Y.Z` (`git tag -a`). The app version is derived from the tag (see the README), so there is no
+   version number to edit.
+3. With the release signing key in `keystore.properties`, run `python tools/release/make_release.py`. It builds the
+   APK without a model; checks the signature, version, permissions, 16 KB alignment and the license of every
+   component (`tools/release/sbom.py`); and writes the APK, the SBOM, the native symbols with the R8 mapping,
+   `SHA256SUMS` and the release notes (the CHANGELOG section plus download notes) to `build/release/vX.Y.Z/`.
+4. Push main and the tag, then publish with the `gh release create` command the script prints.
+
+Release APKs never bundle a model. The signing key stays outside the repository and must be backed up: every update
+has to be signed with the same key.
+
+A new dependency with a license other than Apache-2.0, or a new native library, font or asset, fails the license
+check until its notice is bundled (`licenses/`, NOTICE, the Open-source licenses page) and `tools/release/sbom.py`
+lists it.

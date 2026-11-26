@@ -16,9 +16,13 @@ git submodule update --init                       # engine sources in third_part
 ./gradlew :app:lintDebug
 flake8 tools/
 python tools/brand/make_brand.py --res app/src/main/res --check   # title font covers the UI strings
+./gradlew :app:assembleRelease :app:releaseDependencies -PvoxnexusMt.model=
+python tools/release/sbom.py --apk app/build/outputs/apk/release/app-release-unsigned.apk --check   # licenses, SBOM
+python tools/release/make_release.py              # at a vX.Y.Z tag, with the signing key: build/release/vX.Y.Z/
 ```
 
 The same checks run in `.github/workflows/ci.yml`, plus ASCII-only, no INTERNET permission and 16 KB alignment.
+Releases: CONTRIBUTING.md (release APKs never bundle a model; the signing key is never in the repository).
 On-device testing: `tools/cloud/run_device.py --serial <phone>` (USB) or `--device <model id>` (Google Cloud Device
 Streaming); it runs `tools/cloud/cases.tsv` through the debug-only `vnmt.cases` hook and saves results and screenshots.
 
@@ -51,3 +55,6 @@ Read [docs/architecture.md](docs/architecture.md) first. The things that are eas
   `keystore.properties` and keys are ignored).
 - Commits by external contributors carry a DCO sign-off and disclose AI use in the pull request (CONTRIBUTING.md).
 - The model weights fall under the Gemma Terms of Use (NOTICE); bundled models carry `assets/models/NOTICE`.
+- A new dependency, native library, font or asset needs its license notice in `licenses/`, NOTICE and `OSS_COMPONENTS`
+  (LicensesScreen.kt), and an entry in `tools/release/sbom.py` unless it is an Apache-2.0 Maven module; the CI license
+  check fails otherwise. Keep PRIVACY.md true when the app starts storing or logging anything new.

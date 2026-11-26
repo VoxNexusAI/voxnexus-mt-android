@@ -100,6 +100,9 @@ android {
                 storePassword = signing("storePassword", "VNMT_KEYSTORE_PASSWORD")
                 keyAlias = signing("keyAlias", "VNMT_KEY_ALIAS")
                 keyPassword = signing("keyPassword", "VNMT_KEY_PASSWORD")
+                // APK Signature Scheme v3, which every supported Android version (9 and later) verifies and which
+                // allows rotating the key later; with minSdk 28 apksigner then leaves out v2
+                enableV3Signing = true
             }
         }
     }
@@ -258,4 +261,19 @@ dependencies {
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.test.manifest)
+}
+
+// The Maven modules in the release APK, one group:name:version per line, for the SBOM and the license
+// check (tools/release/sbom.py).
+val releaseDependencies = tasks.register("releaseDependencies") {
+    description = "Writes the resolved release runtime dependencies to build/outputs/sbom/release-dependencies.txt"
+    val ids = configurations.named("releaseRuntimeClasspath").map { conf ->
+        conf.incoming.resolutionResult.allComponents
+            .mapNotNull { (it.id as? org.gradle.api.artifacts.component.ModuleComponentIdentifier)?.displayName }
+            .sorted()
+    }
+    val out = layout.buildDirectory.file("outputs/sbom/release-dependencies.txt")
+    inputs.property("ids", ids)
+    outputs.file(out)
+    doLast { out.get().asFile.writeText(ids.get().joinToString("\n", postfix = "\n")) }
 }

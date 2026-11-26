@@ -10,5 +10,12 @@ First version of the demo app.
 - Model sources: bundled in the APK at build time, or imported with the system file picker.
 - Bright Song-dynasty styling, light by default with a dark theme one tap away; English, Simplified Chinese and
   Traditional Chinese user interface, also selectable per app on Android 13 and later.
-- About page with engine, model and CPU backend details, the model terms, and the open-source licenses.
+- About page with engine, model and CPU backend details, the privacy statement, the model terms, and the
+  open-source licenses, including the code that ggml and llama.cpp take from YaRN, ggllm.cpp, FP16, Arm Optimized
+  Routines and OpenVINO.
+- Privacy statement (PRIVACY.md): no network access, no data collection, nothing written to storage but the settings
+  and the model.
+- Release files: a signed APK without a model, an SBOM (CycloneDX) of every component with its license, the native
+  symbols and the R8 mapping, and checksums (tools/release/make_release.py). CI checks the license of every component
+  in the APK (tools/release/sbom.py).
 - Engine: voxnexus-mt.cpp 0.1.0 (submodule commit b33ed01d6), all ggml CPU variants for arm64, 16 KB pages.

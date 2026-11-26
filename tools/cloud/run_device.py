@@ -143,6 +143,13 @@ class Device:
 
     def tap(self, tag):
         """Taps the centre of the view whose resource-id is the Compose test tag, scrolling down to find it."""
+        node = self.reveal(tag)
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+        self.shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+        time.sleep(1.0)
+
+    def reveal(self, tag):
+        """Scrolls down until the view whose resource-id is the Compose test tag is on screen; returns its node."""
         node = self.find(tag, tries=2)
         for _ in range(4):
             if node is not None:
@@ -154,9 +161,7 @@ class Device:
             node = self.find(tag, tries=1)
         if node is None:
             raise RuntimeError(f"view {tag} not found")
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
-        self.shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
-        time.sleep(1.0)
+        return node
 
     def back(self):
         self.shell("input keyevent KEYCODE_BACK")
@@ -230,6 +235,9 @@ def no_model_screens(dev, apk):
     dev.screenshot("00-no-model")
     if dev.find("vnmt.import") is None:
         raise RuntimeError("no-model APK: the import button is missing")
+    dev.tap("vnmt.about")
+    dev.reveal("vnmt.privacy")
+    dev.screenshot("00b-no-model-privacy")
     dev.run("uninstall", PKG, check=False)
 
 
@@ -285,6 +293,8 @@ def main_flow(dev, out, info):
     dev.tap("vnmt.licenses")
     dev.screenshot("09-licenses-dark")
     dev.back()
+    dev.reveal("vnmt.privacy")
+    dev.screenshot("08b-about-privacy-dark")
     dev.back()
     dev.tap("vnmt.theme")
     # keyboard open
