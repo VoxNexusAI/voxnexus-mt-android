@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The model is published on Hugging Face:
+  [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) with the GGUF files
+  for the app and [VoxNexus-MT-0.6B](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B) with the original
+  weights. The README and the release notes say where to download it and how to import it.
+
 ## 0.1.0 - 2026-11-26
 
 First version of the demo app.

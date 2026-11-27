@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "app/build"
 REPO = "VoxNexusAI/voxnexus-mt-android"
 APP_ID = "ai.voxnexus.mt.demo"
+MODEL_GGUF = "https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF"
 
 
 def fail(msg):
@@ -140,9 +141,9 @@ def main():
 
 ## Download
 
-- `{apk.name}` ({size_mb:.1f} MB): arm64-v8a phones with Android 9 or later. The APK has no model: on first launch
-  it asks for a voxnexus-mt GGUF file (Import model). The model weights are not published yet; see
-  [Model](https://github.com/{REPO}#model) in the README.
+- `{apk.name}` ({size_mb:.1f} MB): arm64-v8a phones with Android 9 or later. The APK has no model: download a GGUF
+  file from [cybernexusai/VoxNexus-MT-0.6B-GGUF]({MODEL_GGUF}) and pick it under Import model on first launch
+  (see [Model](https://github.com/{REPO}#model) in the README).
 - `{sbom.name}`: software bill of materials (CycloneDX 1.6) with every component and its license.
 - `{symbols.name}`: unstripped native libraries and the R8 mapping, to symbolicate crash reports.
 - `SHA256SUMS`: checksums of the files above.

@@ -5,6 +5,11 @@ text, pick two of the model's languages, and the translation streams in on the p
 permission; nothing you type leaves the device. Every result shows the engine's timings (encode, first token,
 decode speed).
 
+**Model:** the APK does not contain the voxnexus-mt model. Download a GGUF file from
+[cybernexusai/VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF)
+and import it in the app (see [Model](#model)). The original weights are in
+[cybernexusai/VoxNexus-MT-0.6B](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B).
+
 <p>
   <img src="docs/screenshots/home-light.png" width="23%" alt="Home, light theme">
   <img src="docs/screenshots/home-dark.png" width="23%" alt="Home, dark theme">
@@ -21,10 +26,9 @@ decode speed).
 
 ## Status
 
-Version 0.1.0 is a demo. The voxnexus-mt model weights are not published yet: until they are, you need a
-voxnexus-mt checkpoint to convert yourself (see [Model](#model)). Builds without a model start on an import screen.
-Signed APKs without a model, with an SBOM and checksums, are on the
-[Releases](https://github.com/VoxNexusAI/voxnexus-mt-android/releases) page.
+Version 0.1.0 is a demo. Signed APKs without a model, with an SBOM and checksums, are on the
+[Releases](https://github.com/VoxNexusAI/voxnexus-mt-android/releases) page; they start on an import screen, where
+you pick the model file you downloaded (see [Model](#model)).
 
 ## Build
 
@@ -42,7 +46,7 @@ Requirements:
 git clone --recurse-submodules --shallow-submodules https://github.com/VoxNexusAI/voxnexus-mt-android.git
 cd voxnexus-mt-android
 echo "sdk.dir=/path/to/android-sdk" > local.properties
-echo "voxnexusMt.model=/path/to/voxnexus-mt-Q4_0.gguf" >> local.properties   # optional, see below
+echo "voxnexusMt.model=/path/to/model.gguf" >> local.properties   # optional, see Model
 ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -71,20 +75,50 @@ The version comes from the latest `vX.Y.Z` git tag: `versionName` is `git descri
 
 ## Model
 
-The app needs a voxnexus-mt GGUF in the standard llama.cpp format. Convert a checkpoint with the engine's tools
-(Python requirements in `third_party/voxnexus-mt.cpp/requirements/requirements-convert_hf_to_gguf.txt`; build
-`llama-quantize` from the engine tree with CMake):
+| repository | contents | for |
+| --- | --- | --- |
+| [cybernexusai/VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) | GGUF files for voxnexus-mt.cpp | the app: download one file and import it |
+| [cybernexusai/VoxNexus-MT-0.6B](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B) | original weights (Hugging Face format) | converting or quantizing yourself |
+
+### Try the app
+
+1. Install the APK from the [Releases](https://github.com/VoxNexusAI/voxnexus-mt-android/releases) page.
+2. On the phone, open [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF), go to
+   "Files and versions" and download one `.gguf` file. The app is tested with the Q4_0 quantization (about 350 MB);
+   a loaded model takes about 700 MB of memory.
+3. Open the app, tap Import model and pick the downloaded file. The app checks the file and copies it into its
+   private storage, so the import needs the file's size in free space once more; after that the download can be
+   deleted.
+
+To switch models later use About > Import another model. The app itself never downloads anything: it has no network
+permission.
+
+### Bundle the model in your own build
 
 ```sh
-python third_party/voxnexus-mt.cpp/convert_hf_to_gguf.py <hf-checkpoint> --outtype f32 \
+hf download cybernexusai/VoxNexus-MT-0.6B-GGUF --local-dir VoxNexus-MT-0.6B-GGUF   # pip install huggingface_hub
+echo "voxnexusMt.model=VoxNexus-MT-0.6B-GGUF/<file>.gguf" >> local.properties
+./gradlew :app:assembleDebug
+```
+
+The APK then contains the model (about 400 MB) and starts translating without an import. Debug builds also load a
+file pushed to `/sdcard/Android/data/ai.voxnexus.mt.demo/files/model.gguf`, which is handy during development.
+
+### Convert the original weights
+
+Only needed for another quantization. Python requirements are in
+`third_party/voxnexus-mt.cpp/requirements/requirements-convert_hf_to_gguf.txt`; build `llama-quantize` from the
+engine tree with CMake.
+
+```sh
+hf download cybernexusai/VoxNexus-MT-0.6B --local-dir VoxNexus-MT-0.6B
+python third_party/voxnexus-mt.cpp/convert_hf_to_gguf.py VoxNexus-MT-0.6B --outtype f32 \
     --model-name voxnexus-mt --outfile voxnexus-mt-F32.gguf
 llama-quantize --pure voxnexus-mt-F32.gguf voxnexus-mt-Q4_0.gguf Q4_0
 ```
 
-GGUF files that still use Hugging Face tensor names are rejected by the engine. Then either bundle the file at build
-time (`voxnexusMt.model`) or import it in the app (About > Import another model, or the button on the first screen).
-Debug builds also load a file pushed to
-`/sdcard/Android/data/ai.voxnexus.mt.demo/files/model.gguf`, which is handy during development.
+Convert with the engine's `convert_hf_to_gguf.py`: GGUF files that still use Hugging Face tensor names are rejected
+by the engine.
 
 The model weights are derived from Gemma and are provided under and subject to the
 [Gemma Terms of Use](https://ai.google.dev/gemma/terms); their use must follow the
@@ -104,9 +138,10 @@ details are in [PRIVACY.md](PRIVACY.md); the app shows a summary under About > P
 
 ## Troubleshooting
 
-- "No model": the APK was built without `voxnexusMt.model`; import a GGUF or rebuild with one.
-- "The engine does not support this model": the GGUF uses Hugging Face tensor names or another architecture;
-  convert it again as above.
+- "No model": the APK was built without `voxnexusMt.model`; import a GGUF from
+  [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) or rebuild with one.
+- "The engine does not support this model": the file is not a voxnexus-mt GGUF, or it uses Hugging Face tensor
+  names; use a file from VoxNexus-MT-0.6B-GGUF or convert again as above.
 - "Not enough storage": free the space shown in the message; the model is copied once into the app.
 - Logs: `adb logcat -s VNMT:* voxnexus-mt:*` shows the model load (`VNMT_READY`) and engine messages.
 - Native crashes: release builds keep the unstripped libraries, with line tables, in
