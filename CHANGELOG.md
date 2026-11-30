@@ -6,6 +6,9 @@
   [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) with the GGUF files
   for the app and [VoxNexus-MT-0.6B](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B) with the original
   weights. The README and the release notes say where to download it and how to import it.
+- Build: Gradle 9.9.2, Android Gradle plugin 9.5.3 (Kotlin built in), Compose BOM 2026.11.01 (Compose 1.13,
+  Material 3 1.5) and compileSdk 37.1; targetSdk stays 36. The release APK has 67 Maven modules instead of 74, all
+  Apache-2.0.
 
 ## 0.1.0 - 2026-11-26
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Gradle needs JDK 17-24 and an SDK with platform 36, NDK 29.0.14206865 and CMake 3.31.6. `local.properties` (not
+Gradle needs JDK 17-27 and an SDK with platform android-37.1, NDK 29.0.14206865 and CMake 3.31.6. `local.properties` (not
 committed) holds `sdk.dir` and optionally `voxnexusMt.model` (GGUF bundled into the APK).
 
 ```sh

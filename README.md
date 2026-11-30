@@ -34,10 +34,10 @@ you pick the model file you downloaded (see [Model](#model)).
 
 Requirements:
 
-- JDK 17 to 24 (Gradle 8.14), Android SDK command-line tools, and these SDK packages:
+- JDK 17 to 27 (Gradle 9.9, Android Gradle plugin 9.5), Android SDK command-line tools, and these SDK packages:
 
   ```sh
-  sdkmanager "platforms;android-36" "build-tools;36.0.0" "cmake;3.31.6" "ndk;29.0.14206865"
+  sdkmanager "platforms;android-37.1" "build-tools;36.0.0" "cmake;3.31.6" "ndk;29.0.14206865"
   ```
 
 - About 2 GB of disk for the build; the native code takes a few minutes on the first build.

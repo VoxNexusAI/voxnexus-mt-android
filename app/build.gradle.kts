@@ -61,7 +61,10 @@ val ggmlCpuVariants = listOf(
 
 android {
     namespace = "ai.voxnexus.mt.demo"
-    compileSdk = 36
+    // Compose 1.13 (BOM 2026.11.01) needs the Android 17 QPR1 APIs, SDK platform android-37.1.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     ndkVersion = "29.0.14206865"
 
     defaultConfig {
