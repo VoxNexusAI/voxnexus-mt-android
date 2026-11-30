@@ -32,7 +32,7 @@
     <string name="empty_title">输入，即译。</string>
     <string name="empty_subtitle">无需联网，也能听懂彼此。</string>
     <string name="no_model_title">还没有模型</string>
-    <string name="no_model_hint">这个版本没有内置模型。导入一个 voxnexus-mt 的 GGUF 文件即可开始翻译。</string>
+    <string name="no_model_hint">这个版本没有内置模型。从 %1$s 下载模型文件后导入，即可开始翻译。</string>
     <string name="import_model">导入模型</string>
     <string name="retry">重试</string>
 
@@ -87,7 +87,8 @@
     <string name="about_model_terms">模型条款</string>
     <string name="unit_mb">%1$d MB</string>
     <string name="unit_ms">%1$d ms</string>
-    <string name="gemma_policy">voxnexus-mt 模型源自 Gemma，使用须遵守 Gemma 禁止用途政策：ai.google.dev/gemma/prohibited_use_policy</string>
+    <string name="model_license">VoxNexus-MT-0.6B 模型以 VoxNexus MT Community License 1.0 授权发布：%1$s</string>
+    <string name="gemma_policy">模型源自 Gemma，使用须遵守 Gemma 禁止用途政策：%1$s</string>
     <string name="license_code">本应用与 voxnexus-mt.cpp 引擎以 MIT 许可证发布；第三方组件的许可见“开源许可”。</string>
     <string name="licenses">开源许可</string>
     <string name="licenses_intro">本应用包含的软件及其许可。点按条目可查看许可全文。</string>

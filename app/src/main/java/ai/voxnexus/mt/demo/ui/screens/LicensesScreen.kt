@@ -56,10 +56,27 @@ val OSS_COMPONENTS = listOf(
     OssComponent("Noto Serif CJK (subset, titles)", "SIL Open Font License 1.1", "NotoSerifCJK-OFL.txt"),
 )
 
+/**
+ * The terms that come with a model bundled at build time, copied from the model repository into assets/models/ by
+ * the prepareModelAsset Gradle task (VoxNexus MT Community License 1.0, section 5.1). Shown only when present.
+ */
+val MODEL_TERMS = listOf(
+    OssComponent("Bundled model: license", "VoxNexus MT Community License 1.0", "LICENSE"),
+    OssComponent("Bundled model: notice", "NOTICE of the model repository", "NOTICE"),
+    OssComponent("Bundled model: Gemma", "Gemma Terms of Use", "GEMMA_TERMS"),
+)
+
 @Composable
 fun LicensesScreen(onBack: () -> Unit) {
     val c = LocalVox.current
     var open by rememberSaveable { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    // (component, asset path of its text)
+    val entries = remember {
+        val bundled = runCatching { context.assets.list("models")?.toSet() }.getOrNull().orEmpty()
+        OSS_COMPONENTS.map { it to "licenses/${it.file}" } +
+            MODEL_TERMS.filter { it.file in bundled }.map { it to "models/${it.file}" }
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -69,7 +86,7 @@ fun LicensesScreen(onBack: () -> Unit) {
         VoxPageHeader(stringResource(R.string.licenses), stringResource(R.string.back), onBack)
         Text(stringResource(R.string.licenses_intro), Modifier.padding(bottom = 16.dp), style = VoxType.subtitle, color = c.muted)
         LazyColumn(Modifier.fillMaxSize()) {
-            items(OSS_COMPONENTS, key = { it.name }) { comp ->
+            items(entries, key = { it.first.name }) { (comp, path) ->
                 VoxCard(Modifier.fillMaxWidth().padding(bottom = 12.dp), padding = 0.dp) {
                     Column(
                         Modifier
@@ -82,7 +99,7 @@ fun LicensesScreen(onBack: () -> Unit) {
                         Text(comp.license, style = VoxType.caption, color = c.primaryText)
                     }
                     if (open == comp.name) {
-                        LicenseText(comp.file)
+                        LicenseText(path)
                     }
                 }
             }
@@ -92,12 +109,12 @@ fun LicensesScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun LicenseText(file: String) {
+private fun LicenseText(path: String) {
     val c = LocalVox.current
     val context = LocalContext.current
-    val text = remember(file) {
-        runCatching { context.assets.open("licenses/$file").use { it.readBytes().decodeToString() } }
-            .getOrElse { "licenses/$file is missing from this build." }
+    val text = remember(path) {
+        runCatching { context.assets.open(path).use { it.readBytes().decodeToString() } }
+            .getOrElse { "$path is missing from this build." }
     }
     Text(
         text,

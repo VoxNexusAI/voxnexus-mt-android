@@ -54,7 +54,9 @@ Read [docs/architecture.md](docs/architecture.md) first. The things that are eas
 - No internal paths, people's names, internal URLs, credentials or model files in tracked files (`*.gguf`,
   `keystore.properties` and keys are ignored).
 - Commits by external contributors carry a DCO sign-off and disclose AI use in the pull request (CONTRIBUTING.md).
-- The model weights fall under the Gemma Terms of Use (NOTICE); bundled models carry `assets/models/NOTICE`.
+- The model weights fall under the VoxNexus MT Community License 1.0 and the Gemma Terms of Use (NOTICE, README). A
+  bundled model needs `LICENSE`, `NOTICE` and `GEMMA_TERMS` of the model repository next to the GGUF; the build copies
+  them unchanged to `assets/models/` and fails without them.
 - A new dependency, native library, font or asset needs its license notice in `licenses/`, NOTICE and `OSS_COMPONENTS`
   (LicensesScreen.kt), and an entry in `tools/release/sbom.py` unless it is an Apache-2.0 Maven module; the CI license
   check fails otherwise. Keep PRIVACY.md true when the app starts storing or logging anything new.

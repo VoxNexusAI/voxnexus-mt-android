@@ -4,8 +4,10 @@ import ai.voxnexus.mt.demo.BuildConfig
 import ai.voxnexus.mt.demo.R
 import ai.voxnexus.mt.demo.engine.ModelState
 import ai.voxnexus.mt.demo.model.PreparedModel
+import ai.voxnexus.mt.demo.ui.Links
 import ai.voxnexus.mt.demo.ui.components.VoxCard
 import ai.voxnexus.mt.demo.ui.components.VoxDivider
+import ai.voxnexus.mt.demo.ui.components.VoxLinkText
 import ai.voxnexus.mt.demo.ui.components.VoxMark
 import ai.voxnexus.mt.demo.ui.components.VoxPageHeader
 import ai.voxnexus.mt.demo.ui.theme.LocalVox
@@ -104,10 +106,23 @@ fun AboutScreen(model: ModelState, onImport: () -> Unit, onLicenses: () -> Unit,
             Spacer(Modifier.height(VoxDimens.gap))
             Section(stringResource(R.string.about_model_terms))
             VoxCard(Modifier.fillMaxWidth()) {
-                // the Gemma notice is kept verbatim in English in every locale
-                Text(stringResource(R.string.gemma_notice), style = VoxType.body, color = c.ink)
+                VoxLinkText(
+                    stringResource(R.string.model_license, Links.MODEL_LICENSE),
+                    Links.MODEL_LICENSE,
+                    style = VoxType.body,
+                    color = c.ink,
+                    modifier = Modifier.testTag("vnmt.modelLicense"),
+                )
                 Spacer(Modifier.height(10.dp))
-                Text(stringResource(R.string.gemma_policy), style = VoxType.body, color = c.ink)
+                // the Gemma notice is kept verbatim in English in every locale
+                VoxLinkText(stringResource(R.string.gemma_notice), Links.GEMMA_TERMS, style = VoxType.body, color = c.ink)
+                Spacer(Modifier.height(10.dp))
+                VoxLinkText(
+                    stringResource(R.string.gemma_policy, Links.GEMMA_POLICY),
+                    Links.GEMMA_POLICY,
+                    style = VoxType.body,
+                    color = c.ink,
+                )
                 Spacer(Modifier.height(10.dp))
                 Text(stringResource(R.string.license_code), style = VoxType.caption, color = c.muted)
             }

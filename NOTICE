@@ -43,10 +43,12 @@ tools/cloud/vendor/demo_adb_forwarder.py, from google/skills
 Model weights
 -------------
 
-The voxnexus-mt model (huggingface.co/cybernexusai/VoxNexus-MT-0.6B, GGUF files in
+The VoxNexus-MT-0.6B model (huggingface.co/cybernexusai/VoxNexus-MT-0.6B, the Q4_0 GGUF in
 huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) that APKs built from this repository may bundle
-or import is derived from Gemma.
-Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms
-Use of the model must follow the Gemma Prohibited Use Policy: ai.google.dev/gemma/prohibited_use_policy
-APKs with a bundled model carry this notice in assets/models/NOTICE. The model file is not part of
-this repository.
+or import is not part of this repository. Copyright (c) 2026 CYBERNEXUS TECHNOLOGY PTE. LTD.; it is
+licensed under the VoxNexus MT Community License 1.0 (the LICENSE file of the model repositories).
+The model is derived from T5Gemma 2.
+Gemma is provided under and subject to the Gemma Terms of Use found at gemma.ai/resources/terms
+Use of the model must follow the Gemma Prohibited Use Policy: gemma.ai/resources/prohibited-use
+APKs with a bundled model carry, in assets/models/, the license (LICENSE), the Gemma Terms of Use
+(GEMMA_TERMS) and the unmodified NOTICE of the model repository.

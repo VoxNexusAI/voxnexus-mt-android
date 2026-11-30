@@ -11,7 +11,8 @@ published on its Releases page. The short version, also shown in the app under A
 
 - The app requests no permissions. In particular it has no `INTERNET` permission, so Android does not let it open
   network connections. (The manifest lists one permission that AndroidX defines for the app's own internal
-  broadcasts; it grants nothing.)
+  broadcasts; it grants nothing.) The links in the app, to the model's download page and to license texts, open in
+  your browser.
 - There are no accounts, ads, analytics, crash reporting or other third-party services in the app. The only
   libraries are Android Jetpack, Kotlin and the voxnexus-mt.cpp engine; the full list is in the SBOM attached to each
   release and under About > Open-source licenses.

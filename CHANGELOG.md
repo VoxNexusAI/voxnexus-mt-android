@@ -6,6 +6,11 @@
   [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) with the GGUF files
   for the app and [VoxNexus-MT-0.6B](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B) with the original
   weights. The README and the release notes say where to download it and how to import it.
+- The model's license is the VoxNexus MT Community License 1.0, together with the Gemma Terms of Use: About > Model
+  terms, the README and NOTICE say so, and the Gemma notice and policy now point to gemma.ai.
+- The import screen links to the model's Hugging Face page.
+- A model bundled at build time needs the LICENSE, NOTICE and GEMMA_TERMS of the model repository next to it; the
+  build copies them into the APK, where About > Open-source licenses shows them, and stops without them.
 - Build: Gradle 9.9.2, Android Gradle plugin 9.5.3 (Kotlin built in), Compose BOM 2026.11.01 (Compose 1.13,
   Material 3 1.5) and compileSdk 37.1; targetSdk stays 36. The release APK has 67 Maven modules instead of 74, all
   Apache-2.0.

@@ -141,9 +141,10 @@ def main():
 
 ## Download
 
-- `{apk.name}` ({size_mb:.1f} MB): arm64-v8a phones with Android 9 or later. The APK has no model: download a GGUF
-  file from [cybernexusai/VoxNexus-MT-0.6B-GGUF]({MODEL_GGUF}) and pick it under Import model on first launch
-  (see [Model](https://github.com/{REPO}#model) in the README).
+- `{apk.name}` ({size_mb:.1f} MB): arm64-v8a phones with Android 9 or later. The APK has no model: download
+  `VoxNexus-MT-0.6B-Q4_0.gguf` from [cybernexusai/VoxNexus-MT-0.6B-GGUF]({MODEL_GGUF}) (sign in and accept the
+  license there first) and pick it under Import model on first launch (see [Model](https://github.com/{REPO}#model)
+  in the README).
 - `{sbom.name}`: software bill of materials (CycloneDX 1.6) with every component and its license.
 - `{symbols.name}`: unstripped native libraries and the R8 mapping, to symbolicate crash reports.
 - `SHA256SUMS`: checksums of the files above.
@@ -156,8 +157,9 @@ Verify a download with `sha256sum -c SHA256SUMS` and
 
 The app works offline and collects no data: see [PRIVACY.md](https://github.com/{REPO}/blob/{tag}/PRIVACY.md).
 Licenses: [LICENSE](https://github.com/{REPO}/blob/{tag}/LICENSE) (MIT) and
-[NOTICE](https://github.com/{REPO}/blob/{tag}/NOTICE); the voxnexus-mt model is derived from Gemma and subject to the
-[Gemma Terms of Use](https://ai.google.dev/gemma/terms).
+[NOTICE](https://github.com/{REPO}/blob/{tag}/NOTICE). The model is released under the
+[VoxNexus MT Community License 1.0]({MODEL_GGUF}/blob/main/LICENSE); it is derived from Gemma and also subject to the
+[Gemma Terms of Use](https://gemma.ai/resources/terms/).
 """)
 
     print(f"\n{out}:")

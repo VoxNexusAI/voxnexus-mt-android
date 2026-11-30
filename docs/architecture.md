@@ -61,7 +61,8 @@ also sets a per-call flag that the streaming callback checks; the callback retur
 1. debug builds only: `model.gguf` pushed to the app's external files directory;
 2. a model imported with the system file picker (checked for the GGUF magic, copied to private storage);
 3. the model bundled in the APK (`assets/models/`, written by the `prepareModelAsset` Gradle task together with its
-   size, SHA-256 and the Gemma notice), copied once to private storage because the engine maps files by path.
+   size and SHA-256 and with the LICENSE, NOTICE and GEMMA_TERMS of the model repository, which the licenses page
+   lists), copied once to private storage because the engine maps files by path.
 
 Copies go through a temporary file after a free-space check and are verified before use. With no model the home
 screen offers the import.

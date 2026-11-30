@@ -11,7 +11,8 @@ plugins {
 
 // Build-time settings come from -P<name>=... or from local.properties (never committed).
 // Relative paths are resolved against the repository root.
-//   voxnexusMt.model  GGUF to bundle into the APK (optional: without it the app asks the user to
+//   voxnexusMt.model  GGUF to bundle into the APK, with LICENSE, NOTICE and GEMMA_TERMS of the model
+//                     repository in the same directory (optional: without it the app asks the user to
 //                     import a model on first launch)
 //   voxnexusMt.dir    voxnexus-mt.cpp source tree (default: the third_party submodule)
 val localProps = Properties().apply {
@@ -162,6 +163,15 @@ abstract class PrepareModelAsset : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val model: RegularFileProperty
 
+    /**
+     * LICENSE, NOTICE and GEMMA_TERMS next to the model, as `hf download` of the model repository leaves them. The
+     * VoxNexus MT Community License 1.0 (section 5.1) has every distribution of the model carry a copy of the
+     * license, of the Gemma Terms of Use and the unmodified NOTICE; the build fails without them.
+     */
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val terms: ConfigurableFileCollection
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -174,6 +184,14 @@ abstract class PrepareModelAsset : DefaultTask() {
         if (src == null) {
             logger.warn("voxnexusMt.model is not set: the APK has no bundled model, users import one on first launch")
             return
+        }
+        val missing = terms.files.filter { !it.isFile }.map { it.name }
+        if (missing.isNotEmpty()) {
+            throw GradleException(
+                "voxnexusMt.model: ${missing.joinToString()} not found next to ${src.name}. Download the whole model " +
+                    "repository, e.g. `hf download cybernexusai/VoxNexus-MT-0.6B-GGUF --local-dir <dir>`: its license " +
+                    "files must ship with the model (see the README, Model)."
+            )
         }
         val dir = File(out, "models").apply { mkdirs() }
         val dst = File(dir, "voxnexus-mt.gguf")
@@ -192,10 +210,8 @@ abstract class PrepareModelAsset : DefaultTask() {
         val sha = md.digest().joinToString("") { "%02x".format(it) }
         val manifest = mapOf("file" to dst.name, "name" to src.name, "size" to src.length(), "sha256" to sha)
         File(dir, "model.json").writeText(JsonOutput.toJson(manifest) + "\n")
-        // Gemma Terms of Use, section 3.1: distributions of the model carry this notice.
-        File(dir, "NOTICE").writeText(
-            "Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms\n"
-        )
+        // copied unchanged; the NOTICE also holds the notice the Gemma Terms of Use (section 3.1) require
+        terms.files.forEach { it.copyTo(File(dir, it.name)) }
     }
 }
 
@@ -235,7 +251,10 @@ val prepareLicenses = tasks.register<PrepareLicenses>("prepareLicenses") {
 }
 
 val prepareModelAsset = tasks.register<PrepareModelAsset>("prepareModelAsset") {
-    bundledModel?.let { model.set(it) }
+    bundledModel?.let { m ->
+        model.set(m)
+        terms.from(listOf("LICENSE", "NOTICE", "GEMMA_TERMS").map { File(m.parentFile, it) })
+    }
     outputDir.set(layout.buildDirectory.dir("generated/vnmt-model"))
 }
 

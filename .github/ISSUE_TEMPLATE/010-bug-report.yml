@@ -14,7 +14,7 @@ body:
     attributes:
       label: App and engine
       description: The fields of the About page (app version, engine, model, model source, CPU backend), or the commit you built.
-      placeholder: "app 0.1.0, voxnexus-mt 0.1.0, voxnexus-mt-Q4_0.gguf (bundled), android_armv8.6_1"
+      placeholder: "app 0.1.0, voxnexus-mt 0.1.0, VoxNexus-MT-0.6B-Q4_0.gguf (imported), android_armv8.6_1"
     validations:
       required: true
   - type: textarea

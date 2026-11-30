@@ -3,6 +3,7 @@ package ai.voxnexus.mt.demo.ui.screens
 import ai.voxnexus.mt.demo.R
 import ai.voxnexus.mt.demo.engine.ModelState
 import ai.voxnexus.mt.demo.ui.Languages
+import ai.voxnexus.mt.demo.ui.Links
 import ai.voxnexus.mt.demo.ui.Messages
 import ai.voxnexus.mt.demo.ui.Stats
 import ai.voxnexus.mt.demo.ui.StatsStrings
@@ -11,6 +12,7 @@ import ai.voxnexus.mt.demo.ui.components.VoxCard
 import ai.voxnexus.mt.demo.ui.components.VoxDivider
 import ai.voxnexus.mt.demo.ui.components.VoxIconButton
 import ai.voxnexus.mt.demo.ui.components.VoxLabel
+import ai.voxnexus.mt.demo.ui.components.VoxLinkText
 import ai.voxnexus.mt.demo.ui.components.VoxMark
 import ai.voxnexus.mt.demo.ui.components.VoxPrimaryButton
 import ai.voxnexus.mt.demo.ui.components.VoxSecondaryButton
@@ -423,13 +425,24 @@ private fun ColumnScope.EmptyState() {
     }
 }
 
+private const val HUGGING_FACE = "Hugging Face"
+
 @Composable
 private fun NoModel(onImport: () -> Unit) {
     val c = LocalVox.current
     // no logo here: the top bar shows it, and the import button must stay visible on short screens
     Column(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.no_model_title), style = VoxType.emptyTitle, color = c.ink, textAlign = TextAlign.Center)
-        Text(stringResource(R.string.no_model_hint), style = VoxType.subtitle, color = c.muted, textAlign = TextAlign.Center)
+        // short enough that the title, the hint and the button fit in the card on common phones
+        VoxLinkText(
+            stringResource(R.string.no_model_hint, HUGGING_FACE),
+            HUGGING_FACE,
+            style = VoxType.subtitle,
+            color = c.muted,
+            modifier = Modifier.testTag("vnmt.modelLink"),
+            textAlign = TextAlign.Center,
+            url = "https://${Links.MODEL}",
+        )
         Spacer(Modifier.height(16.dp))
         VoxSecondaryButton(stringResource(R.string.import_model), "vnmt.import", onClick = onImport)
     }

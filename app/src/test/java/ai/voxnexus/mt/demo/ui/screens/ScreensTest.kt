@@ -11,6 +11,7 @@ import ai.voxnexus.mt.demo.engine.Translator
 import ai.voxnexus.mt.demo.model.ModelException
 import ai.voxnexus.mt.demo.model.PreparedModel
 import ai.voxnexus.mt.demo.ui.LanguagePair
+import ai.voxnexus.mt.demo.ui.Links
 import ai.voxnexus.mt.demo.ui.UiState
 import ai.voxnexus.mt.demo.ui.UiText
 import ai.voxnexus.mt.demo.ui.theme.VoxTheme
@@ -42,8 +43,8 @@ private object NoBackend : TranslationBackend {
 }
 
 private val INFO = EngineInfo(
-    modelName = "voxnexus-mt-Q4_0.gguf",
-    modelBytes = 362_850_880,
+    modelName = "VoxNexus-MT-0.6B-Q4_0.gguf",
+    modelBytes = 362_850_848,
     modelSource = PreparedModel.Source.BUNDLED,
     engineVersion = "0.1.0",
     cpuVariant = "android_armv8.6_1",
@@ -140,6 +141,8 @@ class HomeScreenTest {
         home(UiState(pair, input = "Hello"), ModelState.NoModel)
         compose.onNodeWithTag("vnmt.translate").assertIsNotEnabled()
         compose.onNodeWithTag("vnmt.swap").assertIsNotEnabled()
+        // where to get the model: a link to its Hugging Face page, opened in the browser
+        compose.onNodeWithTag("vnmt.modelLink").assertTextContains("Download it from Hugging Face", substring = true)
         compose.onNodeWithTag("vnmt.import").assertIsDisplayed().performClick()
         assertEquals(listOf("import"), calls)
     }
@@ -211,6 +214,8 @@ class AboutScreenTest {
         compose.setContent { VoxTheme(dark = false) { AboutScreen(READY, onImport = {}, onLicenses = { licenses++ }, onBack = {}) } }
         compose.onNodeWithTag("vnmt.privacy").performScrollTo()
             .assertTextContains("The app has no network access", substring = true)
+        compose.onNodeWithTag("vnmt.modelLicense").performScrollTo()
+            .assertTextContains("VoxNexus MT Community License 1.0: ${Links.MODEL_LICENSE}", substring = true)
         compose.onNodeWithTag("vnmt.licenses").performScrollTo().performClick()
         assertEquals(1, licenses)
     }
@@ -228,6 +233,17 @@ class LicensesScreenTest {
         for (c in OSS_COMPONENTS) {
             val text = assets.open("licenses/${c.file}").use { it.readBytes().decodeToString() }
             assertTrue("${c.file} is empty", text.isNotBlank())
+        }
+    }
+
+    @Test
+    fun aBundledModelCarriesItsTerms() {
+        val assets = RuntimeEnvironment.getApplication().assets
+        val models = assets.list("models").orEmpty().toSet()
+        if ("model.json" !in models) return // built without voxnexusMt.model
+        for (t in MODEL_TERMS) {
+            val text = assets.open("models/${t.file}").use { it.readBytes().decodeToString() }
+            assertTrue("models/${t.file} is empty", text.isNotBlank())
         }
     }
 

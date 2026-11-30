@@ -38,7 +38,7 @@
     <string name="empty_title">Type. Translate.</string>
     <string name="empty_subtitle">Your words, understood, without a connection.</string>
     <string name="no_model_title">No model yet</string>
-    <string name="no_model_hint">This build comes without a model. Import a voxnexus-mt GGUF file to start translating.</string>
+    <string name="no_model_hint">This build comes without a model. Download it from %1$s, then import it to start translating.</string>
     <string name="import_model">Import model</string>
     <string name="retry">Try again</string>
 
@@ -94,8 +94,9 @@
     <string name="about_model_terms">Model terms</string>
     <string name="unit_mb">%1$d MB</string>
     <string name="unit_ms">%1$d ms</string>
-    <string name="gemma_notice" translatable="false">Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms</string>
-    <string name="gemma_policy">The voxnexus-mt model is derived from Gemma. Its use must follow the Gemma Prohibited Use Policy: ai.google.dev/gemma/prohibited_use_policy</string>
+    <string name="gemma_notice" translatable="false">Gemma is provided under and subject to the Gemma Terms of Use found at gemma.ai/resources/terms</string>
+    <string name="model_license">The VoxNexus-MT-0.6B model is released under the VoxNexus MT Community License 1.0: %1$s</string>
+    <string name="gemma_policy">The model is derived from Gemma. Its use must follow the Gemma Prohibited Use Policy: %1$s</string>
     <string name="license_code">The app and the voxnexus-mt.cpp engine are released under the MIT License; third-party licenses are listed under Open-source licenses.</string>
     <string name="licenses">Open-source licenses</string>
     <string name="licenses_intro">Software included in this app and the licenses it is used under. Tap an entry to read the license.</string>
