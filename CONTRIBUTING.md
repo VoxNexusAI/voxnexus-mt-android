@@ -19,19 +19,6 @@ voxnexus-mt.cpp; this repository only moves the submodule to a new engine commit
 
 For a large change or a new feature, open an issue first.
 
-## Developer Certificate of Origin
-
-Every commit must be signed off under the [Developer Certificate of Origin](https://developercertificate.org/)
-(DCO). The sign-off certifies that you wrote the change or otherwise have the right to submit it under the license
-of this repository. Add it with:
-
-```sh
-git commit -s
-```
-
-This adds a line `Signed-off-by: Your Name <your email>` to the commit message. To add a missing sign-off to the
-commits of your branch: `git rebase --signoff main`.
-
 ## AI-assisted contributions
 
 AI-assisted contributions are allowed, with two conditions:
