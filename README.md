@@ -1,9 +1,9 @@
 # VoxNexus MT for Android
 
 An offline translation app for [voxnexus-mt.cpp](https://github.com/VoxNexusAI/voxnexus-mt.cpp): type or paste
-text, pick two of the model's languages, and the translation streams in on the phone. The app has no network
-permission; nothing you type leaves the device. Every result shows the engine's timings (encode, first token,
-decode speed).
+text, pick two of the model's 33 languages and script variants (it translates directly between any pair, 1,056
+directions), and the translation streams in on the phone. The app has no network permission; nothing you type
+leaves the device. Every result shows the engine's timings (encode, first token, decode speed).
 
 **Model:** the APK does not contain the model. Download `VoxNexus-MT-0.6B-Q4_0.gguf` from
 [voxnexusai/VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) (sign in and accept
@@ -69,15 +69,16 @@ The version comes from the latest `vX.Y.Z` git tag: `versionName` is `git descri
 ### Device requirements
 
 - arm64 (`arm64-v8a`) phone; standard x86_64 emulator images cannot run the engine.
-- Storage: the APK with a bundled model is about 400 MB, and the first launch copies the model (346 MB) to private
-  storage, so about 800 MB in total. Without a bundled model the APK is about 8 MB plus the imported model.
-- Memory: about 700 MB while a model is loaded.
+- Storage: the APK with a bundled model is about 360 MiB, and the first launch copies the model (346 MiB) to private
+  storage, so about 700 MiB in total. Without a bundled model the APK is about 7 MiB plus the imported model
+  (346 MiB).
+- Memory: about 700 MiB while a model is loaded.
 
 ## Model
 
 | repository | contents | for |
 | --- | --- | --- |
-| [voxnexusai/VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) | `VoxNexus-MT-0.6B-Q4_0.gguf` (363 MB): the Q4_0 model as trained (quantization-aware training), for voxnexus-mt.cpp | the app: download it and import it, or bundle it |
+| [voxnexusai/VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) | `VoxNexus-MT-0.6B-Q4_0.gguf` (346 MiB): the Q4_0 model as trained (quantization-aware training), for voxnexus-mt.cpp | the app: download it and import it, or bundle it |
 | [voxnexusai/VoxNexus-MT-0.6B](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B) | BF16 weights in the Hugging Face Transformers format | Transformers; converting to other formats |
 
 Both repositories are gated: sign in to Hugging Face (a free account) and fill in the access form on the model page
@@ -91,10 +92,10 @@ for commercial use the same form is the registration (see [License of the model]
 2. Tap the Hugging Face link on that screen, or open
    [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) in the phone's browser. Sign in
    and accept the license.
-3. Under "Files and versions", download `VoxNexus-MT-0.6B-Q4_0.gguf` (363 MB). The browser usually saves it in the
-   Downloads folder.
+3. Under "Files and versions", download `VoxNexus-MT-0.6B-Q4_0.gguf` (346 MiB; the file list shows it as 363 MB).
+   The browser usually saves it in the Downloads folder.
 4. Back in the app, tap Import model and pick the file. The app checks it and copies it into its private storage,
-   so the import needs another 363 MB of free space once; after that the download can be deleted.
+   so the import needs another 346 MiB of free space once; after that the download can be deleted.
 
 Downloading on a computer works as well: copy the file to the phone (`adb push VoxNexus-MT-0.6B-Q4_0.gguf
 /sdcard/Download/`, or over USB file transfer) and import it as in step 4. To switch models later use About > Import
@@ -115,7 +116,7 @@ Download the whole repository, not only the GGUF: the build copies its `LICENSE`
 the APK next to the model (`assets/models/`, shown under About > Open-source licenses), because the license requires
 them with every copy of the model that is passed on, and it stops when they are missing.
 
-The APK then contains the model (about 400 MB) and starts translating without an import. Debug builds also load a
+The APK then contains the model (about 360 MiB) and starts translating without an import. Debug builds also load a
 file pushed to `/sdcard/Android/data/ai.voxnexus.mt.demo/files/model.gguf`, which is handy during development.
 
 ### Convert the original weights
