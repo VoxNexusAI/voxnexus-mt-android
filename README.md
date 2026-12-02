@@ -195,9 +195,7 @@ details are in [PRIVACY.md](PRIVACY.md); the app shows a summary under About > P
   (`--serial`) or a Google Cloud Device Streaming phone (`--device`, needs a service-account key and
   `tools/cloud/requirements.txt`).
 - `tools/brand/make_brand.py` regenerates the title font subset and the logo; run it after editing UI strings.
-- CI (`.github/workflows/ci.yml`) runs on pull requests and on demand. Until voxnexus-mt.cpp is published (planned
-  for January 2027) it needs a repository secret `SUBMODULE_TOKEN`: a fine-grained token with read access to that
-  repository.
+- CI (`.github/workflows/ci.yml`) runs on pushes to `main`, on pull requests and on demand.
 
 Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in
 [SECURITY.md](SECURITY.md).

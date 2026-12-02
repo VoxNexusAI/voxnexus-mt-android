@@ -1,11 +1,10 @@
 name: CI
 
-# Manual runs and pull requests only while voxnexus-mt.cpp is private (it is to be published in January 2027): until
-# then the submodule checkout needs the SUBMODULE_TOKEN secret, a fine-grained token with read access to
-# VoxNexusAI/voxnexus-mt.cpp. Once the engine is public the default token is enough, and a push trigger for main can
-# be added.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
   pull_request:
 
 permissions:
@@ -49,7 +48,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
-          token: ${{ secrets.SUBMODULE_TOKEN || github.token }}
       - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
