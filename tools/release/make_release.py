@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "app/build"
 REPO = "VoxNexusAI/voxnexus-mt-android"
 APP_ID = "ai.voxnexus.mt.demo"
-MODEL_GGUF = "https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF"
+MODEL_GGUF = "https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF"
 
 
 def fail(msg):
@@ -142,7 +142,7 @@ def main():
 ## Download
 
 - `{apk.name}` ({size_mb:.1f} MB): arm64-v8a phones with Android 9 or later. The APK has no model: download
-  `VoxNexus-MT-0.6B-Q4_0.gguf` from [cybernexusai/VoxNexus-MT-0.6B-GGUF]({MODEL_GGUF}) (sign in and accept the
+  `VoxNexus-MT-0.6B-Q4_0.gguf` from [voxnexusai/VoxNexus-MT-0.6B-GGUF]({MODEL_GGUF}) (sign in and accept the
   license there first) and pick it under Import model on first launch (see [Model](https://github.com/{REPO}#model)
   in the README).
 - `{sbom.name}`: software bill of materials (CycloneDX 1.6) with every component and its license.

@@ -189,7 +189,7 @@ abstract class PrepareModelAsset : DefaultTask() {
         if (missing.isNotEmpty()) {
             throw GradleException(
                 "voxnexusMt.model: ${missing.joinToString()} not found next to ${src.name}. Download the whole model " +
-                    "repository, e.g. `hf download cybernexusai/VoxNexus-MT-0.6B-GGUF --local-dir <dir>`: its license " +
+                    "repository, e.g. `hf download voxnexusai/VoxNexus-MT-0.6B-GGUF --local-dir <dir>`: its license " +
                     "files must ship with the model (see the README, Model)."
             )
         }

@@ -6,7 +6,7 @@ permission; nothing you type leaves the device. Every result shows the engine's 
 decode speed).
 
 **Model:** the APK does not contain the model. Download `VoxNexus-MT-0.6B-Q4_0.gguf` from
-[cybernexusai/VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) (sign in and accept
+[voxnexusai/VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) (sign in and accept
 the license on that page first) and import it in the app, see [Model](#model). The model has its own license, the
 VoxNexus MT Community License 1.0, and is also subject to the Gemma Terms of Use.
 
@@ -77,8 +77,8 @@ The version comes from the latest `vX.Y.Z` git tag: `versionName` is `git descri
 
 | repository | contents | for |
 | --- | --- | --- |
-| [cybernexusai/VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) | `VoxNexus-MT-0.6B-Q4_0.gguf` (363 MB): the Q4_0 model as trained (quantization-aware training), for voxnexus-mt.cpp | the app: download it and import it, or bundle it |
-| [cybernexusai/VoxNexus-MT-0.6B](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B) | BF16 weights in the Hugging Face Transformers format | Transformers; converting to other formats |
+| [voxnexusai/VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) | `VoxNexus-MT-0.6B-Q4_0.gguf` (363 MB): the Q4_0 model as trained (quantization-aware training), for voxnexus-mt.cpp | the app: download it and import it, or bundle it |
+| [voxnexusai/VoxNexus-MT-0.6B](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B) | BF16 weights in the Hugging Face Transformers format | Transformers; converting to other formats |
 
 Both repositories are gated: sign in to Hugging Face (a free account) and fill in the access form on the model page
 ("Agree and access"); access is granted right away. Evaluation, research and non-commercial use need no registration;
@@ -89,7 +89,7 @@ for commercial use the same form is the registration (see [License of the model]
 1. Install the APK from the [Releases](https://github.com/VoxNexusAI/voxnexus-mt-android/releases) page and open
    the app. Without a model it shows an import screen.
 2. Tap the Hugging Face link on that screen, or open
-   [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) in the phone's browser. Sign in
+   [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) in the phone's browser. Sign in
    and accept the license.
 3. Under "Files and versions", download `VoxNexus-MT-0.6B-Q4_0.gguf` (363 MB). The browser usually saves it in the
    Downloads folder.
@@ -105,7 +105,7 @@ another model. The app itself never downloads anything: it has no network permis
 ```sh
 pip install -U huggingface_hub
 hf auth login                  # a read token of the account that accepted the license
-hf download cybernexusai/VoxNexus-MT-0.6B-GGUF --local-dir VoxNexus-MT-0.6B-GGUF
+hf download voxnexusai/VoxNexus-MT-0.6B-GGUF --local-dir VoxNexus-MT-0.6B-GGUF
 (cd VoxNexus-MT-0.6B-GGUF && sha256sum -c SHA256SUMS)   # VoxNexus-MT-0.6B-Q4_0.gguf: OK
 echo "voxnexusMt.model=VoxNexus-MT-0.6B-GGUF/VoxNexus-MT-0.6B-Q4_0.gguf" >> local.properties
 ./gradlew :app:assembleDebug
@@ -128,7 +128,7 @@ Python requirements are in `third_party/voxnexus-mt.cpp/requirements/requirement
 `llama-quantize` from the engine tree with CMake.
 
 ```sh
-hf download cybernexusai/VoxNexus-MT-0.6B --local-dir VoxNexus-MT-0.6B
+hf download voxnexusai/VoxNexus-MT-0.6B --local-dir VoxNexus-MT-0.6B
 python third_party/voxnexus-mt.cpp/convert_hf_to_gguf.py VoxNexus-MT-0.6B --outtype f32 --outfile model-F32.gguf
 llama-quantize model-F32.gguf model-Q8_0.gguf Q8_0
 ```
@@ -140,7 +140,7 @@ must contain, but not begin with, "VoxNexus", and its NOTICE must say who change
 ### License of the model
 
 The model is released under the
-[VoxNexus MT Community License 1.0](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF/blob/main/LICENSE). It is
+[VoxNexus MT Community License 1.0](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF/blob/main/LICENSE). It is
 derived from T5Gemma 2, so it is also provided under and subject to the
 [Gemma Terms of Use](https://gemma.ai/resources/terms/), and its use must follow the
 [Gemma Prohibited Use Policy](https://gemma.ai/resources/prohibited-use/). In short (the license text decides):
@@ -171,7 +171,7 @@ details are in [PRIVACY.md](PRIVACY.md); the app shows a summary under About > P
 ## Troubleshooting
 
 - "No model": the APK was built without `voxnexusMt.model`; import `VoxNexus-MT-0.6B-Q4_0.gguf` from
-  [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) or rebuild with it.
+  [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) or rebuild with it.
 - The download on Hugging Face fails or asks for access: sign in and accept the license on the model page; for
   `hf download`, log in with `hf auth login` (or set `HF_TOKEN`).
 - "The model could not be loaded": often a download that was cut off; compare the file with `SHA256SUMS` of the model

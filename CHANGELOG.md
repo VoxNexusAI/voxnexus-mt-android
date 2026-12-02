@@ -3,8 +3,8 @@
 ## Unreleased
 
 - The model is published on Hugging Face:
-  [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B-GGUF) with the GGUF files
-  for the app and [VoxNexus-MT-0.6B](https://huggingface.co/cybernexusai/VoxNexus-MT-0.6B) with the original
+  [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) with the GGUF files
+  for the app and [VoxNexus-MT-0.6B](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B) with the original
   weights. The README and the release notes say where to download it and how to import it.
 - The model's license is the VoxNexus MT Community License 1.0, together with the Gemma Terms of Use: About > Model
   terms, the README and NOTICE say so, and the Gemma notice and policy now point to gemma.ai.
