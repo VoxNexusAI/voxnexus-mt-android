@@ -60,6 +60,7 @@ On Debian and Ubuntu both fonts are in the `fonts-noto-cjk` package
 ## Tests to run before a pull request
 
 ```sh
+python3 tools/asr/fetch_sherpa_mnn.py     # once: the prebuilt speech recognition runtime
 ./gradlew :app:assembleDebug :app:lintDebug :app:testDebugUnitTest
 ```
 
@@ -67,7 +68,9 @@ The unit tests run on the JVM: the translation logic with a fake engine, and the
 (`app/src/test/.../ui/screens/ScreensTest.kt`). For changes that touch the engine bridge, translation or layout,
 also run the app on a phone. `tools/cloud/run_device.py --serial <adb serial>` installs a debug build on a phone
 connected over USB, runs the test sentences of `tools/cloud/cases.tsv`, and saves results and screenshots in light,
-dark, landscape and with the keyboard open. Attach screenshots of UI changes to the pull request.
+dark, landscape and with the keyboard open; `--speech file.wav=zh-Hans:en` also recognizes WAV files (16 kHz, mono,
+16-bit) through the speech path, with a debug APK built with `voxnexusMt.asrModels`. Attach screenshots of UI
+changes to the pull request.
 
 The app only runs on arm64 phones (`arm64-v8a`); the usual x86_64 emulator images cannot load the engine.
 
@@ -84,7 +87,7 @@ Maintainers release from main:
    `SHA256SUMS` and the release notes (the CHANGELOG section plus download notes) to `build/release/vX.Y.Z/`.
 4. Push main and the tag, then publish with the `gh release create` command the script prints.
 
-Release APKs never bundle a model. The signing key stays outside the repository and must be backed up: every update
+Release APKs never bundle a model, neither the translation model nor a speech model. The signing key stays outside the repository and must be backed up: every update
 has to be signed with the same key.
 
 A new dependency with a license other than Apache-2.0, or a new native library, font or asset, fails the license

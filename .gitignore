@@ -13,6 +13,9 @@ captures/
 # Models are never committed: point voxnexusMt.model at a local GGUF
 *.gguf
 
+# Prebuilt speech recognition runtime: python tools/asr/fetch_sherpa_mnn.py
+third_party/sherpa-mnn/
+
 # Signing and cloud credentials
 keystore.properties
 *.jks

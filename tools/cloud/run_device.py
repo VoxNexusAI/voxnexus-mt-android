@@ -5,12 +5,14 @@ On the phone it:
   * (optional) installs a debug APK without a model and screenshots the "no model" screen
   * installs the debug APK, cold-starts it (the first launch copies the bundled model) and waits for VNMT_READY
   * runs a test file through the app's debug hook and collects every VNMT_RESULT
+  * (optional) recognizes and translates WAV files as a hold of the speak button would (--speech); the debug APK
+    needs the speech models (built with voxnexusMt.asrModels), and screenshots the VoxHub SDK dialog
   * takes screenshots of the main states and pages, in light and dark, with the keyboard open and in landscape
   * records PSS, thermal status and a warm restart
   * (optional) smoke-tests a release APK: launch, type, translate, read the result from the screen
 and finally uninstalls the app; a cloud session is always cancelled, also on errors and SIGTERM.
 
-The debug hook (`--es vnmt.cases`) only exists in debug builds. Cloud runs need a service-account key in
+The debug hooks (`--es vnmt.cases`, `--es vnmt.speech`) only exist in debug builds. Cloud runs need a service-account key in
 GOOGLE_APPLICATION_CREDENTIALS (or --key) with Device Streaming access and the packages of requirements.txt.
 
   # a phone on USB
@@ -280,6 +282,8 @@ def main_flow(dev, out, info):
             dev.wait_for("VNMT_DONE", 120)
             time.sleep(1)
             dev.screenshot(name)
+    if ARGS.speech:
+        speech_flow(dev, out, by_id)
     dev.tap("vnmt.to")
     dev.screenshot("05-picker-light")
     dev.back()
@@ -343,6 +347,41 @@ def main_flow(dev, out, info):
     if not ARGS.keep:
         dev.run("uninstall", PKG, check=False)
     return results
+
+
+def speech_flow(dev, out, by_id):
+    """WAV files through the speak button's path (debug hook vnmt.speech), then the VoxHub SDK dialog."""
+    results = []
+    for i, spec in enumerate(ARGS.speech):
+        wav, _, pair = spec.partition("=")
+        name = f"speech{i}.wav"
+        dev.run("push", wav, f"{FILES_DIR}/{name}")
+        dev.shell("logcat -c", check=False)
+        dev.shell(f"am start -n {ACTIVITY} --es vnmt.speech {name} --es vnmt.pair {pair or 'zh-Hans:en'}")
+        done = dev.wait_for("VNMT_DONE", 180)
+        for line in dev.vnmt_lines():
+            if line.startswith(("VNMT_SPEECH", "VNMT_RESULT")):
+                kind, payload = line.split(" ", 1)
+                results.append({"kind": kind, "wav": Path(wav).name, **json.loads(payload)})
+        log(f"speech {Path(wav).name}: {done}")
+        time.sleep(1)
+        dev.screenshot(f"04s-speech-{i}")
+    with open(out / "speech.jsonl", "w", encoding="utf-8") as f:
+        for r in results:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    # a source language without an open-source speech model: the button explains the VoxHub SDK
+    if "ja2en_documents" in by_id:
+        (out / "ja.tsv").write_text(by_id["ja2en_documents"] + "\n", encoding="utf-8")
+        dev.run("push", str(out / "ja.tsv"), f"{FILES_DIR}/one.tsv")
+        dev.shell("logcat -c", check=False)
+        dev.shell(f"am start -n {ACTIVITY} --es vnmt.cases one.tsv")
+        dev.wait_for("VNMT_DONE", 120)
+        time.sleep(1)
+        dev.screenshot("04t-ja-speak-button")
+        dev.tap("vnmt.hold")
+        time.sleep(1)
+        dev.screenshot("04u-voxhub-dialog")
+        dev.back()
 
 
 def release_smoke(dev, out, info):
@@ -471,6 +510,8 @@ if __name__ == "__main__":
     p.add_argument("--no-model-apk", help="debug APK built with -PvoxnexusMt.model= (screenshot of the import screen)")
     p.add_argument("--release-apk", help="signed release APK with a bundled model (R8 smoke test)")
     p.add_argument("--cases", required=True)
+    p.add_argument("--speech", nargs="*", default=[],
+                   help="WAV files (16 kHz, mono, 16-bit) to recognize, each as file.wav=source:target (default zh-Hans:en)")
     p.add_argument("--out", required=True)
     p.add_argument("--ttl", type=int, default=1800, help="cloud session lifetime in seconds")
     p.add_argument("--key", help="service-account key (default: GOOGLE_APPLICATION_CREDENTIALS)")

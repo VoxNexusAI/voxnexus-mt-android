@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Speech input in Chinese (Simplified) and English: press and hold the speak button, speak, release, and the
+  recognized text is translated. The text shows up while you speak; pauses split a long hold into sentences; a
+  press under half a second does nothing and a hold ends after 60 seconds. Speech is recognized on the phone with
+  the open-source VoxNexus ASR models (VoxNexus-ASR-zh-28M-v1, VoxNexus-ASR-en-24M-v1) and the prebuilt
+  VoxNexus-sherpa-mnn runtime v0.1.1. There is no language identification.
+- For other source languages, Traditional Chinese included, the speak button explains that speech input in those
+  languages comes with the VoxHub SDK and opens an email to partner@voxnexus.ai.
+- Speech models are imported from the model zip (About > Import a speech model, or from the speak button), bundled
+  at build time (`voxnexusMt.asrModels`) or, in debug builds, pushed with adb; their LICENSE and NOTICE are shown
+  under Open-source licenses. Release APKs never bundle one.
+- The app asks for the microphone permission on the first hold; it is the only permission besides none for the
+  network. PRIVACY.md and About > Privacy say how the audio is handled.
+- Home screen: the speak button takes the bottom of the screen, the Translate button moves into the text card, and
+  the language picker marks the languages with speech input.
 - The model is published on Hugging Face:
   [VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) with the GGUF files
   for the app and [VoxNexus-MT-0.6B](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B) with the original

@@ -1,14 +1,19 @@
 # VoxNexus MT for Android
 
 An offline translation app for [voxnexus-mt.cpp](https://github.com/VoxNexusAI/voxnexus-mt.cpp): type or paste
-text, pick two of the model's 33 languages and script variants (it translates directly between any pair, 1,056
-directions), and the translation streams in on the phone. The app has no network permission; nothing you type
-leaves the device. Every result shows the engine's timings (encode, first token, decode speed).
+text, or hold the speak button and say it in Chinese or English; pick two of the model's 33 languages and script
+variants (it translates directly between any pair, 1,056 directions), and the translation streams in on the phone.
+The app has no network permission; nothing you type or say leaves the device. Every result shows the engine's
+timings (encode, first token, decode speed).
 
 **Model:** the APK does not contain the model. Download `VoxNexus-MT-0.6B-Q4_0.gguf` from
 [voxnexusai/VoxNexus-MT-0.6B-GGUF](https://huggingface.co/voxnexusai/VoxNexus-MT-0.6B-GGUF) (sign in and accept
 the license on that page first) and import it in the app, see [Model](#model). The model has its own license, the
 VoxNexus MT Community License 1.0, and is also subject to the Gemma Terms of Use.
+
+**Speech input** uses the open-source VoxNexus ASR models, one for Mandarin Chinese and one for English; import the
+model of a language once, see [Speech input](#speech-input). For speech in other languages there is the VoxHub SDK
+(partner@voxnexus.ai).
 
 <p>
   <img src="docs/screenshots/home-light.png" width="23%" alt="Home, light theme">
@@ -21,6 +26,9 @@ VoxNexus MT Community License 1.0, and is also subject to the Gemma Terms of Use
 - The engine is built from source by Gradle, with every ggml CPU variant for arm64; the best one for the phone is
   picked at run time.
 - The model is bundled in the APK at build time, or imported in the app with the system file picker.
+- Speech input in Chinese (Simplified) and English: press and hold to speak, release to translate. Speech is
+  recognized on the phone by [VoxNexus-sherpa-mnn](https://github.com/VoxNexusAI/VoxNexus-sherpa-mnn), linked as its
+  prebuilt release, pinned by SHA-256.
 - Bright Song-dynasty styling (rice paper, malachite and azurite, a Song serif for titles), light by default with a
   dark theme one tap away; English, Simplified Chinese and Traditional Chinese user interface.
 
@@ -45,6 +53,7 @@ Requirements:
 ```sh
 git clone --recurse-submodules --shallow-submodules https://github.com/VoxNexusAI/voxnexus-mt-android.git
 cd voxnexus-mt-android
+python3 tools/asr/fetch_sherpa_mnn.py      # the speech recognition runtime (prebuilt, 8 MB download)
 echo "sdk.dir=/path/to/android-sdk" > local.properties
 echo "voxnexusMt.model=/path/to/model.gguf" >> local.properties   # optional, see Model
 ./gradlew :app:assembleDebug
@@ -57,6 +66,7 @@ Settings, in `local.properties` or as `-P` flags (relative paths are resolved ag
 | --- | --- |
 | `voxnexusMt.model` | GGUF to bundle into the APK. Without it the app asks for a model on first launch. `-PvoxnexusMt.model=` builds without a model even when `local.properties` sets one. |
 | `voxnexusMt.dir` | voxnexus-mt.cpp source tree, default `third_party/voxnexus-mt.cpp`. |
+| `voxnexusMt.asrModels` | Directory with `VoxNexus-ASR-zh-mnn.zip` and/or `VoxNexus-ASR-en-mnn.zip`, the speech models to bundle. Without it the app asks for a speech model on the first hold. |
 
 Release builds (`./gradlew :app:assembleRelease`) are shrunk with R8 and signed with the key described in
 `keystore.properties` at the repository root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or in the
@@ -70,8 +80,8 @@ The version comes from the latest `vX.Y.Z` git tag: `versionName` is `git descri
 
 - arm64 (`arm64-v8a`) phone; standard x86_64 emulator images cannot run the engine.
 - Storage: the APK with a bundled model is about 360 MiB, and the first launch copies the model (346 MiB) to private
-  storage, so about 700 MiB in total. Without a bundled model the APK is about 7 MiB plus the imported model
-  (346 MiB).
+  storage, so about 700 MiB in total. Without a bundled model the APK is about 10 MiB plus the imported model
+  (346 MiB). A speech model takes another 32.5 MiB (Chinese) or 26.9 MiB (English).
 - Memory: about 700 MiB while a model is loaded.
 
 ## Model
@@ -157,10 +167,46 @@ derived from T5Gemma 2, so it is also provided under and subject to the
 
 This holds for apps built from this repository with the model as well; the app's own code is under the MIT License.
 
+## Speech input
+
+Press and hold the speak button at the bottom of the home screen and speak; release it, and the recognized text goes
+into the text box and is translated. While you hold, the text appears as it is recognized, and pauses split a long
+hold into sentences. A press shorter than half a second does nothing; a hold ends by itself after 60 seconds.
+
+- Languages: speech input works when the source language is Chinese (Simplified) or English. The Chinese model
+  recognizes Mandarin, also mixed with English words, and writes simplified characters, so speech input is not
+  offered for Chinese (Traditional). There is no language identification: the app recognizes the source language
+  you picked.
+- Other languages: the button says that the open-source models cover Chinese and English. Speech input in other
+  languages is available with the VoxHub SDK; to apply, write to partner@voxnexus.ai (the dialog opens an email).
+- The microphone permission is asked for on the first hold. The audio is recognized on the phone and never stored.
+
+| repository | file for the app | size |
+| --- | --- | --- |
+| [voxnexusai/VoxNexus-ASR-zh-28M-v1](https://huggingface.co/voxnexusai/VoxNexus-ASR-zh-28M-v1) | `VoxNexus-ASR-zh-mnn.zip` | 29.5 MiB (32.5 MiB unpacked) |
+| [voxnexusai/VoxNexus-ASR-en-24M-v1](https://huggingface.co/voxnexusai/VoxNexus-ASR-en-24M-v1) | `VoxNexus-ASR-en-mnn.zip` | 24.5 MiB (26.9 MiB unpacked) |
+
+Like the translation model, both repositories are gated: sign in to Hugging Face and accept the license on the model
+page. Then:
+
+1. Download the zip of the language under "Files and versions", on the phone or on a computer and copy it over.
+2. Hold the speak button and tap Import speech model, or use About > Import a speech model, and pick the zip. The
+   app takes the model files with the LICENSE and NOTICE of the zip into its private storage and loads the model
+   once to check it; the zip can be deleted afterwards.
+
+To bundle speech models in your own build, put the zips in one directory and set `voxnexusMt.asrModels` to it.
+Debug builds also load the files of a zip pushed to
+`/sdcard/Android/data/ai.voxnexus.mt.demo/files/asr/zh/` (or `asr/en/`). Release builds never bundle a model.
+
+The speech models are released under the VoxNexus ASR Community License 1.0 (the LICENSE file of each model
+repository). The LICENSE and NOTICE of the zip stay with every copy of the model, also inside the app, where About >
+Open-source licenses shows them.
+
 ## Privacy
 
-The app has no network permission, collects no data and does not write your texts or translations to storage. The
-details are in [PRIVACY.md](PRIVACY.md); the app shows a summary under About > Privacy.
+The app has no network permission, uses the microphone only while you hold the speak button, collects no data and
+does not write your texts, your speech or the translations to storage. The details are in [PRIVACY.md](PRIVACY.md);
+the app shows a summary under About > Privacy.
 
 ## Limitations
 
@@ -168,6 +214,8 @@ details are in [PRIVACY.md](PRIVACY.md); the app shows a summary under About > P
   sentences, which loses some context between them.
 - Plain text only; formatting is not kept.
 - The user interface is in English, Simplified Chinese and Traditional Chinese.
+- Speech input covers Chinese (Simplified) and English, without language identification; the text is translated
+  after the release, not while you speak.
 
 ## Troubleshooting
 
@@ -182,6 +230,13 @@ details are in [PRIVACY.md](PRIVACY.md); the app shows a summary under About > P
 - The build stops with "LICENSE, NOTICE, GEMMA_TERMS not found next to ...": download the whole model repository,
   see [Bundle the model in your own build](#bundle-the-model-in-your-own-build).
 - "Not enough storage": free the space shown in the message; the model is copied once into the app.
+- "No speech model yet": import `VoxNexus-ASR-zh-mnn.zip` or `VoxNexus-ASR-en-mnn.zip`, see
+  [Speech input](#speech-input). "That file is not a VoxNexus ASR model zip": pick that zip, not another file of the
+  repository.
+- "Microphone access is off": allow the microphone under Settings > Apps > VoxNexus MT > Permissions (the dialog
+  opens that page).
+- "No clear speech detected": keep the button pressed while you speak, and speak towards the phone's microphone.
+- The build stops with "VoxNexus-sherpa-mnn not found": run `python3 tools/asr/fetch_sherpa_mnn.py`.
 - Logs: `adb logcat -s VNMT:* voxnexus-mt:*` shows the model load (`VNMT_READY`) and engine messages.
 - Native crashes: release builds keep the unstripped libraries, with line tables, in
   `app/build/intermediates/merged_native_libs/release/` (CI uploads them as `native-symbols`). Symbolize a crash with
@@ -192,7 +247,8 @@ details are in [PRIVACY.md](PRIVACY.md); the app shows a summary under About > P
 - [docs/architecture.md](docs/architecture.md): how the app, the JNI bridge and the engine fit together.
 - Tests: `./gradlew :app:testDebugUnitTest` runs on the JVM, no phone: the translation logic with a fake engine, and
   the screens with Robolectric. On a phone, `tools/cloud/run_device.py` installs a debug
-  build, runs the sentences of `tools/cloud/cases.tsv` and takes screenshots; it works with a phone on USB
+  build, runs the sentences of `tools/cloud/cases.tsv` (and, with `--speech file.wav=zh-Hans:en`, WAV files through
+  the speech path) and takes screenshots; it works with a phone on USB
   (`--serial`) or a Google Cloud Device Streaming phone (`--device`, needs a service-account key and
   `tools/cloud/requirements.txt`).
 - `tools/brand/make_brand.py` regenerates the title font subset and the logo; run it after editing UI strings.
@@ -206,4 +262,5 @@ Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Report securi
 The app is released under the MIT License ([LICENSE](LICENSE)). Third-party components and their licenses are listed
 in [NOTICE](NOTICE) and in the app under About > Open-source licenses; each release has an SBOM (CycloneDX) with every
 component, its version and its license, and CI checks them with `tools/release/sbom.py`. No model file is part of
-this repository; the model has its own license, see [License of the model](#license-of-the-model).
+this repository; the models have their own licenses, see [License of the model](#license-of-the-model) and
+[Speech input](#speech-input).

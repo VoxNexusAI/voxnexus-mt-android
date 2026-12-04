@@ -5,10 +5,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 Gradle needs JDK 17-27 and an SDK with platform android-37.1, NDK 29.0.14206865 and CMake 3.31.6. `local.properties` (not
-committed) holds `sdk.dir` and optionally `voxnexusMt.model` (GGUF bundled into the APK).
+committed) holds `sdk.dir` and optionally `voxnexusMt.model` (GGUF bundled into the APK) and `voxnexusMt.asrModels`
+(directory with the speech model zips to bundle).
 
 ```sh
 git submodule update --init                       # engine sources in third_party/voxnexus-mt.cpp
+python tools/asr/fetch_sherpa_mnn.py              # prebuilt speech runtime in third_party/sherpa-mnn (pinned SHA-256)
 ./gradlew :app:assembleDebug                      # APK in app/build/outputs/apk/debug/
 ./gradlew :app:assembleDebug -PvoxnexusMt.model=  # build without a model (the app then asks to import one)
 ./gradlew :app:testDebugUnitTest                  # JVM tests (Robolectric for the screens), no phone
@@ -40,6 +42,14 @@ Read [docs/architecture.md](docs/architecture.md) first. The things that are eas
 - `Translator` translates line by line and splits lines the engine rejects as too long (`Segmenter`); keep that logic
   behind `TranslationBackend` so the JVM tests cover it.
 - Model sources (`ModelStore`): pushed `model.gguf` (debug builds only), imported file, bundled asset.
+- Speech input (`speech/`): hold to speak, release to translate, zh-Hans and en only (`SpeechLanguages`; other
+  sources open the VoxHub SDK dialog). `SpeechInput` runs one hold on the single `voxnexus-asr` thread, which also
+  loads and closes recognizers (`AsrRepository`); the logic is behind `SpeechRecognizer` and `AudioSource` so the JVM
+  tests cover it. The JNI binding `voxnexus_asr_jni.c` is plain C on purpose (the prebuilt sherpa-mnn libraries carry
+  their own static libc++); Gradle packages them from `third_party/sherpa-mnn/jniLibs`. Speech models
+  (`AsrModelStore`): pushed files (debug), imported zip, bundled `assets/asr/`; each keeps its LICENSE and NOTICE.
+- `VoxHoldButton` must report an end for every start (its pointerInput is keyed on nothing and ends in `finally`);
+  `MainActivity.onStop` ends a hold as well.
 - UI strings: every string in `values/strings.xml` (ASCII, `\uXXXX` escapes), `values-zh/strings.xml` and
   `values-b+zh+Hant/strings.xml`. Titles use the font subset `res/font/song_serif.otf`; after editing strings rerun
   `tools/brand/make_brand.py --serif ... --bold ...`
@@ -56,7 +66,9 @@ Read [docs/architecture.md](docs/architecture.md) first. The things that are eas
 - External contributors disclose AI use in the pull request (CONTRIBUTING.md).
 - The model weights fall under the VoxNexus MT Community License 1.0 and the Gemma Terms of Use (NOTICE, README). A
   bundled model needs `LICENSE`, `NOTICE` and `GEMMA_TERMS` of the model repository next to the GGUF; the build copies
-  them unchanged to `assets/models/` and fails without them.
+  them unchanged to `assets/models/` and fails without them. Speech models (VoxNexus ASR Community License 1.0) keep
+  the LICENSE and NOTICE of their zip. Release APKs bundle neither (make_release.py and sbom.py check).
+- The app's only permission is RECORD_AUDIO; CI fails on any other (INTERNET above all).
 - A new dependency, native library, font or asset needs its license notice in `licenses/`, NOTICE and `OSS_COMPONENTS`
   (LicensesScreen.kt), and an entry in `tools/release/sbom.py` unless it is an Apache-2.0 Maven module; the CI license
   check fails otherwise. Keep PRIVACY.md true when the app starts storing or logging anything new.

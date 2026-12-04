@@ -84,6 +84,8 @@ def check_apk(apk, version, sdk):
         names = z.namelist()
     if any(n.startswith("assets/models/") for n in names):
         fail("the APK bundles a model; release builds must not (-PvoxnexusMt.model=)")
+    if any(n.startswith("assets/asr/") for n in names):
+        fail("the APK bundles a speech model; release builds must not (-PvoxnexusMt.asrModels=)")
     ndk = sorted((sdk / "ndk").iterdir())[-1]
     readelf = next((ndk / "toolchains/llvm/prebuilt").glob("*/bin/llvm-readelf"))
     libs = APP / "intermediates/stripped_native_libs/release/stripReleaseDebugSymbols/out/lib/arm64-v8a"
@@ -111,7 +113,7 @@ def main():
 
     print(f"building {tag} ...", flush=True)
     subprocess.run([str(ROOT / "gradlew"), "--no-daemon", "-q", ":app:assembleRelease", ":app:releaseDependencies",
-                    "-PvoxnexusMt.model="], cwd=ROOT, check=True)
+                    "-PvoxnexusMt.model=", "-PvoxnexusMt.asrModels="], cwd=ROOT, check=True)
     built = APP / "outputs/apk/release/app-release.apk"
     if not built.is_file():
         fail(f"{built} not found: is the signing key configured?")
