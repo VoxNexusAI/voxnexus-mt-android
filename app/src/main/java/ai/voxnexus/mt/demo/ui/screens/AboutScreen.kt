@@ -17,7 +17,6 @@ import ai.voxnexus.mt.demo.ui.theme.LocalVox
 import ai.voxnexus.mt.demo.ui.theme.VoxDimens
 import ai.voxnexus.mt.demo.ui.theme.VoxType
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,10 +36,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -204,17 +205,39 @@ private fun Section(text: String) {
 @Composable
 private fun InfoRow(key: String, value: String) {
     val c = LocalVox.current
-    Row(
-        Modifier
+    Layout(
+        content = {
+            Text(key, style = VoxType.body, color = c.ink)
+            Text(value, style = VoxType.body, color = c.muted, textAlign = TextAlign.End)
+        },
+        modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             .padding(horizontal = VoxDimens.cardPadding, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(key, style = VoxType.body, color = c.ink)
-        Spacer(Modifier.width(16.dp))
-        Text(value, style = VoxType.body, color = c.muted, textAlign = TextAlign.End)
+    ) { (k, v), constraints ->
+        // key and value on one line when they fit; otherwise the value goes below the key, still at the end (a long
+        // key used to squeeze the value into a column of single letters)
+        val width = constraints.maxWidth
+        val gap = 16.dp.roundToPx()
+        val oneLine = k.maxIntrinsicWidth(Constraints.Infinity) + gap + v.maxIntrinsicWidth(Constraints.Infinity) <= width
+        val keyPlaceable = k.measure(Constraints(maxWidth = width))
+        val valuePlaceable = v.measure(Constraints(maxWidth = width))
+        if (oneLine) {
+            val height = maxOf(keyPlaceable.height, valuePlaceable.height, constraints.minHeight)
+            layout(width, height) {
+                keyPlaceable.placeRelative(0, (height - keyPlaceable.height) / 2)
+                valuePlaceable.placeRelative(width - valuePlaceable.width, (height - valuePlaceable.height) / 2)
+            }
+        } else {
+            val space = 2.dp.roundToPx()
+            val content = keyPlaceable.height + space + valuePlaceable.height
+            val height = maxOf(content, constraints.minHeight)
+            val top = (height - content) / 2
+            layout(width, height) {
+                keyPlaceable.placeRelative(0, top)
+                valuePlaceable.placeRelative(width - valuePlaceable.width, top + keyPlaceable.height + space)
+            }
+        }
     }
 }
 

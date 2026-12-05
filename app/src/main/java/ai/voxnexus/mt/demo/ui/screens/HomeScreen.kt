@@ -227,7 +227,14 @@ private fun RowScope.LanguageColumn(
             .padding(horizontal = 8.dp, vertical = 4.dp)
             .testTag(tag),
     ) {
-        VoxLabel(label)
+        // the mic badge sits next to the label, so that it never shortens the language name
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            VoxLabel(label)
+            if (speech) {
+                Spacer(Modifier.width(4.dp))
+                Icon(painterResource(R.drawable.ic_mic), null, Modifier.size(12.dp), tint = c.primaryText)
+            }
+        }
         Spacer(Modifier.height(2.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -238,10 +245,6 @@ private fun RowScope.LanguageColumn(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (speech) {
-                Spacer(Modifier.width(4.dp))
-                Icon(painterResource(R.drawable.ic_mic), null, Modifier.size(13.dp), tint = c.primaryText)
-            }
             Spacer(Modifier.width(6.dp))
             Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(16.dp), tint = c.muted)
         }

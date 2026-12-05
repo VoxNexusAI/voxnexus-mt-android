@@ -297,6 +297,8 @@ def main_flow(dev, out, info):
     dev.tap("vnmt.licenses")
     dev.screenshot("09-licenses-dark")
     dev.back()
+    dev.reveal("vnmt.aboutImportSpeech")
+    dev.screenshot("08a-about-speech-dark")
     dev.reveal("vnmt.privacy")
     dev.screenshot("08b-about-privacy-dark")
     dev.back()
@@ -382,6 +384,13 @@ def speech_flow(dev, out, by_id):
         time.sleep(1)
         dev.screenshot("04u-voxhub-dialog")
         dev.back()
+    # the following screenshots show an English to Chinese translation, as without --speech
+    if "en2zh_meeting" in by_id:
+        dev.run("push", str(out / "en2zh_meeting.tsv"), f"{FILES_DIR}/one.tsv")
+        dev.shell("logcat -c", check=False)
+        dev.shell(f"am start -n {ACTIVITY} --es vnmt.cases one.tsv")
+        dev.wait_for("VNMT_DONE", 120)
+        time.sleep(1)
 
 
 def release_smoke(dev, out, info):

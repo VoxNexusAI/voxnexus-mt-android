@@ -4,7 +4,7 @@ import ai.voxnexus.mt.demo.speech.SpeechLanguages
 import android.net.Uri
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -55,7 +55,8 @@ class AsrModelStoreTest {
         assertEquals(File(context.noBackupFilesDir, "asr/zh"), m.dir)
         assertEquals("VoxNexus-ASR-zh-mnn.zip", store.installed().getValue("zh").name.substringAfterLast('/'))
         assertEquals(PreparedModel.Source.IMPORTED, store.find("zh")?.source)
-        assertNull(store.find("en"))
+        // English is left alone (none, or the one a build with voxnexusMt.asrModels bundles)
+        assertNotEquals(PreparedModel.Source.IMPORTED, store.installed()["en"]?.source)
         // the license files of the zip stay with the model
         assertEquals("VoxNexus-ASR-zh-mnn LICENSE", File(m.dir, "LICENSE").readText())
     }

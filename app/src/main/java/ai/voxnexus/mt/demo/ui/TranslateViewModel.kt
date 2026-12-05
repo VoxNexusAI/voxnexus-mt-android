@@ -299,6 +299,8 @@ class TranslateViewModel(app: Application, private val saved: SavedStateHandle) 
                 val result = JSONObject().put("id", file.name).put("source", source).put("target", target)
                 if (r == null) result.put("error", "exception") else result.put("text", r.text).put("wall_ms", r.wallMs)
                 Log.i(EngineRepository.LOG_TAG, "VNMT_RESULT $result")
+            } else {
+                onSpeech(outcome) // shown as after a real hold
             }
             savePair()
             Log.i(EngineRepository.LOG_TAG, "VNMT_DONE " + JSONObject().put("speech", 1))
