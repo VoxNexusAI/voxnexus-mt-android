@@ -47,7 +47,7 @@ fun SpeechDialogs(
         ) {
             Text(stringResource(R.string.voxhub_body, name), style = VoxType.body, color = c.ink)
             Spacer(Modifier.height(8.dp))
-            Text(Links.VOXHUB_EMAIL, Modifier.testTag("vnmt.voxhubEmail"), style = VoxType.caption, color = c.primaryText)
+            Text(Links.VOXHUB, Modifier.testTag("vnmt.voxhubLink"), style = VoxType.caption, color = c.primaryText)
         }
         SpeechDialog.NO_MODEL -> {
             val language = SpeechLanguages.model(source) ?: SpeechLanguages.ZH

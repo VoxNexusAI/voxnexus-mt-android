@@ -247,7 +247,7 @@ class SpeechDialogsTest {
         compose.onNodeWithText("Speech input in Japanese").assertExists()
         compose.onNodeWithText("For speech input in Japanese and other languages, apply for the VoxHub SDK.", substring = true)
             .assertExists()
-        compose.onNodeWithTag("vnmt.voxhubEmail").assertTextContains(Links.VOXHUB_EMAIL)
+        compose.onNodeWithTag("vnmt.voxhubLink").assertTextContains("www.voxnexus.ai/app/voxedge")
         compose.onNodeWithTag("vnmt.voxhub.confirm").assertTextContains("Apply for the VoxHub SDK").performClick()
         compose.onNodeWithTag("vnmt.voxhub.dismiss").performClick()
         assertEquals(listOf("apply", "dismiss"), calls)

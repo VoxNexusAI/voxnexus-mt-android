@@ -115,7 +115,7 @@
     <string name="voxhub_title">%1$s语音输入</string>
     <string name="voxhub_body">本应用使用的开源语音模型只支持中文（简体）和英文。如需%1$s等其他语言的语音输入，请申请 VoxHub SDK。</string>
     <string name="voxhub_apply">申请 VoxHub SDK</string>
-    <string name="voxhub_no_mail">没有找到邮件应用，已复制邮箱地址 %1$s。</string>
+    <string name="voxhub_no_browser">无法打开，已复制网址 %1$s。</string>
     <string name="close">关闭</string>
     <string name="no_asr_title">还没有语音模型</string>
     <string name="no_asr_body">%1$s语音输入需要对应的开源 VoxNexus ASR 模型。从 %3$s 下载 %2$s 后导入即可。</string>

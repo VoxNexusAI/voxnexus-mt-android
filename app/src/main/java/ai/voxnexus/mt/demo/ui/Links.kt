@@ -22,6 +22,5 @@ object Links {
     fun asrZip(language: String) = "VoxNexus-ASR-$language-mnn.zip"
 
     /** Where to apply for the VoxHub SDK, which covers speech in the other languages. */
-    const val VOXHUB_EMAIL = "partner@voxnexus.ai"
-    const val VOXHUB_SUBJECT = "VoxHub SDK"
+    const val VOXHUB = "www.voxnexus.ai/app/voxedge"
 }

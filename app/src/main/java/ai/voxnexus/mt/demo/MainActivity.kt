@@ -214,17 +214,14 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Opens an email to VoxNexus about the VoxHub SDK; without an email app the address is copied instead. */
+    /** Opens the VoxHub SDK application page in the browser; without a browser the address is copied instead. */
     private fun applyForVoxHub() {
-        val intent = Intent(Intent.ACTION_SENDTO, "mailto:".toUri()).apply {
-            putExtra(Intent.EXTRA_EMAIL, arrayOf(Links.VOXHUB_EMAIL))
-            putExtra(Intent.EXTRA_SUBJECT, Links.VOXHUB_SUBJECT)
-        }
+        val url = "https://${Links.VOXHUB}"
         try {
-            startActivity(intent)
+            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE))
         } catch (e: ActivityNotFoundException) {
-            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("email", Links.VOXHUB_EMAIL))
-            Toast.makeText(this, getString(R.string.voxhub_no_mail, Links.VOXHUB_EMAIL), Toast.LENGTH_LONG).show()
+            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("link", url))
+            Toast.makeText(this, getString(R.string.voxhub_no_browser, Links.VOXHUB), Toast.LENGTH_LONG).show()
         }
     }
 

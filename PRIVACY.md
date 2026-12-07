@@ -13,8 +13,8 @@ published on its Releases page. The short version, also shown in the app under A
 - The only permission the app requests is the microphone (`RECORD_AUDIO`), asked for when you first hold the speak
   button. It has no `INTERNET` permission, so Android does not let it open network connections. (The manifest also
   lists one permission that AndroidX defines for the app's own internal broadcasts; it grants nothing.) The links in
-  the app, to the models' download pages and to license texts, open in your browser; the VoxHub SDK button opens
-  your email app with a new message that you can send or discard.
+  the app, to the models' download pages and to license texts, open in your browser, and so does the VoxHub SDK
+  button (www.voxnexus.ai/app/voxedge, where you apply for the SDK).
 - There are no accounts, ads, analytics, crash reporting or other third-party services in the app. The only
   libraries are Android Jetpack, Kotlin, the voxnexus-mt.cpp engine and the VoxNexus-sherpa-mnn speech recognition
   runtime; the full list is in the SBOM attached to each release and under About > Open-source licenses.

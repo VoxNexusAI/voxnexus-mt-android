@@ -123,7 +123,7 @@
     <string name="voxhub_title">Speech input in %1$s</string>
     <string name="voxhub_body">The open-source speech models in this app cover Chinese (Simplified) and English. For speech input in %1$s and other languages, apply for the VoxHub SDK.</string>
     <string name="voxhub_apply">Apply for the VoxHub SDK</string>
-    <string name="voxhub_no_mail">No email app found. %1$s has been copied.</string>
+    <string name="voxhub_no_browser">The link could not be opened. %1$s has been copied.</string>
     <string name="close">Close</string>
     <string name="no_asr_title">No speech model yet</string>
     <string name="no_asr_body">Speech input in %1$s needs its open VoxNexus ASR model. Download %2$s from %3$s, then import it.</string>

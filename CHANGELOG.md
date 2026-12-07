@@ -8,7 +8,7 @@
   the open-source VoxNexus ASR models (VoxNexus-ASR-zh-28M-v1, VoxNexus-ASR-en-24M-v1) and the prebuilt
   VoxNexus-sherpa-mnn runtime v0.1.1. There is no language identification.
 - For other source languages, Traditional Chinese included, the speak button explains that speech input in those
-  languages comes with the VoxHub SDK and opens an email to partner@voxnexus.ai.
+  languages comes with the VoxHub SDK and opens its application page (www.voxnexus.ai/app/voxedge) in the browser.
 - Speech models are imported from the model zip (About > Import a speech model, or from the speak button), bundled
   at build time (`voxnexusMt.asrModels`) or, in debug builds, pushed with adb; their LICENSE and NOTICE are shown
   under Open-source licenses. Release APKs never bundle one.
