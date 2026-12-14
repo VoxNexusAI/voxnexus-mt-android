@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Engine: voxnexus-mt.cpp 0.1.3 (was 0.1.0, submodule commit b33ed01d6). After the padded copy of the output
+  embedding is made, its mapped pages are released: on a Galaxy S24, Galaxy A34 and moto g05 the app needs about
+  135 MiB less memory once the model is loaded (PSS 507 - 527 MiB instead of 642 - 663 MiB). On phones with DotProd
+  and without i8mm (Cortex-A75, Cortex-A78) the decoder steps use a faster kernel: the 14 test sentences took 7%
+  less time on the moto g05; the A34 and the S24 (i8mm) ran as fast as before. The ARMv8.0 CPU variant uses the
+  repacked Q4_0 layout too. The kernels give the same results bit for bit, but the repetition penalty is now off
+  by default (1.0 instead of 1.05), as in the published quality scores: 2 of the 14 test translations change
+  slightly (two long English to Chinese texts).
 - Speech input in Chinese (Simplified) and English: press and hold the speak button, speak, release, and the
   recognized text is translated. The text shows up while you speak; pauses split a long hold into sentences; a
   press under half a second does nothing and a hold ends after 60 seconds. Speech is recognized on the phone with
